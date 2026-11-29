@@ -1,6 +1,6 @@
 {
   "name": "database-optimizer",
-  "version": "0.5.2+catalog.d98d06edb54c.2137c9cc4dcd",
+  "version": "0.5.3+catalog.a8be463010e2.f88f0dc2fcec",
   "description": "Optimizes database queries and improves performance across PostgreSQL and MySQL systems.",
   "author": {
     "name": "jeffallan",
