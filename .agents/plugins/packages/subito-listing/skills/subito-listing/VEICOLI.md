@@ -20,6 +20,15 @@ stato delle gomme, cadute o incidenti, accessori non di serie.
 - Confronta privato con privato: il professionista include garanzia e spesso il
   passaggio, quindi chiede di più.
 
+## Modulo
+
+La consegna include una tabella campo → valore per ogni campo a elenco del
+modulo (marca, modello, carburante, cambio, classe emissioni, carrozzeria,
+porte, colore, equipaggiamento), con i valori esatti letti da
+`subito-pp-cli values` e `categories filters <categoria> s`. Equipaggiamento:
+solo ciò che si vede nelle foto o che l'utente conferma. Senza `subito-pp-cli`,
+chiedi all'utente le opzioni che il modulo mostra.
+
 ## Descrizione
 
 - Km dimostrati dalla foto del cruscotto.
