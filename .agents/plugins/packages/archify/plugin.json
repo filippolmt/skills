@@ -1,6 +1,6 @@
 {
   "name": "archify",
-  "version": "3.3.3+catalog.2e11f96b56e2.5dd9922c96b9",
+  "version": "3.3.4+catalog.0bca221f87be.c05be1898ed9",
   "description": "Create validated architecture, workflow, sequence, data-flow, lifecycle/state, ERD, class, tree, timeline, and waterfall diagrams as explorable standalone HTML with dark/light themes, motion, and image/SVG/WebM export, optionally with a guided story and video; a one-page explainer that answers a question with diagrams and charts, made unasked by default for complex answers; or a source-backed Code Analysis of a local repository's architecture health, coupling and refactoring scope. Accept plain-language requirements or pasted Mermaid input; inspect repository evidence when the diagram must reflect real code.",
   "author": {
     "name": "tt-a1i",
