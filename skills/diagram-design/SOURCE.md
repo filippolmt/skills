@@ -2,7 +2,7 @@
 
 Vendored copy — **do not edit**. Regenerate with `node scripts/gen-skills-tree.js`.
 
-- **Upstream**: https://github.com/cathrynlavery/diagram-design/tree/c2ca51da4add9bb0ab0e4f3acecb96567cfb93b2/skills/diagram-design
-- **Commit**: `c2ca51da4add9bb0ab0e4f3acecb96567cfb93b2`
+- **Upstream**: https://github.com/cathrynlavery/diagram-design/tree/7230c315698b121406ceabd3126d3de33f13377d/skills/diagram-design
+- **Commit**: `7230c315698b121406ceabd3126d3de33f13377d`
 - **Licence**: `LICENSE`, copied beside this file
 - **Catalog entry**: `diagram-design` in `.claude-plugin/marketplace.json`
