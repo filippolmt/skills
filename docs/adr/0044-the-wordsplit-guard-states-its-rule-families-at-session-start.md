@@ -4,6 +4,10 @@ status: accepted
 
 # The wordsplit guard states its rule families at session start
 
+> **Amended by [ADR-0052](0052-the-wordsplit-guard-rewrites-a-consumed-echo.md).**
+> An eighth family, `echo`, takes the room left below: the summary is now eight
+> lines in 118 words, against the test's limit of 120.
+
 The guard taught each rule only after the fact, in the rewrite or deny it
 gave. One session took six glob rewrites and a deny before it stopped writing
 the same forms (#700). `hooks/session.js` now gives a short summary as

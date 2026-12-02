@@ -154,5 +154,13 @@ denied('v=$(cmd); ( echo $v ) | wc -l');
 denied('v=$(cmd); { { echo $v; }; } | wc -l');
 denied('v=$(cmd); case x in x) echo $v;; esac > f');
 denied('v=$(cmd); if echo $v | grep -q a; then :; fi');
+// A stdout redirection on the command itself replaces the stdout it inherits:
+// `>&2` alone leaves the value on the tool output, whatever encloses it. Beside
+// a pipe or a file, zsh's MULTIOS writes to both, so the consumer still reads it.
+allowed('v=$(cmd); x=$(echo $v >&2); y=`echo $v 1>&2`; { echo $v >&2; } | wc -l');
+allowed('v=$(cmd); if true; then echo $v >&2; fi > f; { { echo $v; } >&2; } | wc -l');
+denied('v=$(cmd); echo $v >&2 | wc -l');
+denied('v=$(cmd); echo $v >&2 >f');
+denied('v=$(cmd); { echo $v; } >&2 | wc -l');
 
 console.log('zsh-wordsplit-guard stored-value rules: all checks passed');

@@ -4,6 +4,13 @@ status: accepted
 
 # The wordsplit guard allows a stored value echoed to the tool output
 
+> **Amended by [ADR-0052](0052-the-wordsplit-guard-rewrites-a-consumed-echo.md).**
+> A `>&2` (or `1>&2`) on the command itself, with no file or pipe beside it,
+> sends stdout to the tool output whatever encloses it: `x=$(echo $v >&2)` and
+> `{ echo $v >&2; } | wc -l` are not consumed. Beside a pipe or a file it still
+> counts: zsh's MULTIOS writes to every stdout target, so `echo $v >&2 | wc -l`
+> feeds `wc` under zsh, though not under bash.
+
 Issue #570: `sha=$(git rev-parse HEAD) && echo $sha && glab mr merge … --sha "$sha"`
 was denied by ADR-0032's stored-argument rule for `echo $sha` alone, and the deny
 dropped the whole compound command, the merge included. The rule had no

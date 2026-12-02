@@ -235,6 +235,96 @@ allowed('echo \\${v@Q}');
 allowed("cat <<'EOF'\n${v@Q}\nEOF");
 allowed('echo ${(qq)v} "${a[@]}" "${@}" ${#@} $v@Q user@host ${v}@x');
 
+// --- echo reads backslash escapes (ADR-0052) ----------------------------------
+// Its output reaches a consumer and an argument hands it `$` or a backslash.
+rewrites('echo "$out" | jq .', 'print -r -- "$out" | jq .');
+rewrites('echo "$v" 2>err | wc -c', 'print -r -- "$v" 2>err | wc -c'); // stdout still piped
+rewrites('echo "$v" 2>&1 | cat', 'print -r -- "$v" 2>&1 | cat');
+rewrites('echo "$v" > f', 'print -r -- "$v" > f');
+rewrites('echo "$v" &>f', 'print -r -- "$v" &>f');
+rewrites('echo "$v" >| f', 'print -r -- "$v" >| f');
+rewrites('x=$(echo "$v")', 'x=$(print -r -- "$v")');
+rewrites('x=`echo "$v"`', 'x=`print -r -- "$v"`');
+rewrites('x="$(echo "$v")"', 'x="$(print -r -- "$v")"');   // a substitution inside quotes
+rewrites('cat <<EOF\n$(echo "$v")\nEOF', 'cat <<EOF\n$(print -r -- "$v")\nEOF'); // and in an unquoted heredoc body
+rewrites('if true; then echo "$v"; fi > f', 'if true; then print -r -- "$v"; fi > f');
+rewrites("echo 'a\\nb' | cat", "print -r -- 'a\\nb' | cat");
+rewrites('echo a\\\\nb | cat', 'print -r -- a\\\\nb | cat');   // `\\` reaches echo as `\`
+rewrites('echo -n "$v" | cat', 'print -rn -- "$v" | cat');
+// `--` keeps a value starting with `-` as data (ADR-0052).
+rewrites('v=-n; echo "$v" | cat', 'v=-n; print -r -- "$v" | cat');
+// Inside `[[ … ]]` and `(( … ))`, which the other rules' view blanks, a
+// substitution is a shell of its own.
+rewrites('[[ $(echo "$v" | tr a b) == x ]]', '[[ $(print -r -- "$v" | tr a b) == x ]]');
+rewrites('(( $(echo "$v" | wc -c) > 1 ))', '(( $(print -r -- "$v" | wc -c) > 1 ))');
+allowed('[[ echo == "$v" ]] > f');
+// Wherever an assignment stands, its substitution's `echo` feeds the value.
+assignmentContexts((c) => rewrites(c, c.replace('echo', 'print -r --')), 'x=$(echo "$v")');
+rewrites('case $(echo "$v") in x) true ;; esac', 'case $(print -r -- "$v") in x) true ;; esac');
+allowed('case echo in "$v") true ;; esac | cat');  // a `case` word, not a command
+rewrites('echo done "$v" | cat', 'print -r -- done "$v" | cat'); // a keyword as an argument
+rewrites('if echo "$v" | grep -q x; then true; fi', 'if print -r -- "$v" | grep -q x; then true; fi');
+rewrites('echo ${v} | cat', 'print -r -- ${v} | cat');
+rewrites('builtin echo "$v" | cat', 'builtin print -r -- "$v" | cat');
+rewrites('X=1 echo "$v" | cat', 'X=1 print -r -- "$v" | cat');
+rewrites('echo "$(date) $v" $(pwd | tr a b) | cat', 'print -r -- "$(date) $v" $(pwd | tr a b) | cat');
+rewrites('echo "$a" | cat; echo "$b" > f', 'print -r -- "$a" | cat; print -r -- "$b" > f');
+rewrites('echo "$v" --x=*.md | cat', "print -r -- \"$v\" --x='*.md' | cat");
+// Left alone: no consumer, a flag other than a sole `-n`, nothing for echo to read.
+allowed('echo "$v"');
+allowed('echo "$v" 2>&1');
+allowed('echo "$v" >&2');
+// `>&2` on the `echo` itself replaces the stdout it inherits from a substitution
+// or group. Beside a pipe or a file, zsh's MULTIOS writes to both (ADR-0035).
+allowed('x=$(echo "$v" >&2)');
+allowed('x=`echo "$v" 1>&2`');
+allowed('{ echo "$v" >&2; } | cat');
+allowed('if true; then echo "$v" >&2; fi > f');
+allowed('{ { echo "$v"; } >&2; } | cat');
+rewrites('echo "$v" >&2 | cat', 'print -r -- "$v" >&2 | cat');
+rewrites('echo "$v" 1>&2 | cat', 'print -r -- "$v" 1>&2 | cat');
+rewrites('{ echo "$v"; } >&2 | cat', '{ print -r -- "$v"; } >&2 | cat');
+rewrites('echo "$v" >&2 > f', 'print -r -- "$v" >&2 > f');
+allowed('echo "$v" 2>err');
+allowed('echo "$v" || exit 1');
+allowed('echo "$v"; x | y');
+allowed('f() { echo "$v"; }; x=$(f)');      // a function body is judged on its own
+for (const flags of ['-e', '-E', '-ne', '-en', '-x', '-', '"-n"']) allowed('echo ' + flags + ' "$v" | cat');
+// Both shells print a leading `--` as data: it stays an argument.
+rewrites('echo -- "$v" | cat', 'print -r -- -- "$v" | cat');
+rewrites('echo "--" -n "$v" | cat', 'print -r -- "--" -n "$v" | cat');
+rewrites('echo -n -- "$v" | cat', 'print -rn -- -- "$v" | cat');
+// bash reads every leading `-[neE]+` word as flags (`-n -e` interprets escapes),
+// and zsh ends its flags at `-`: after `-n`, any `-…` word is left alone.
+for (const flags of ['-n -e', '-n -E', '-n -n', '-n "-e"', '-n -', '-n -x']) allowed('echo ' + flags + ' "$v" | cat');
+allowed('echo hello | cat');
+// A number never holds a backslash: arithmetic and `$#`, `$?`, `$$`, `$!`.
+allowed('echo "exit=$?" >> log');
+allowed('echo $$ $! $# $#v | cat');
+allowed('echo "$((n + 1))" $(( $(wc -l < f) * 2 )) | cat');
+rewrites('echo "$? $v" | cat', 'print -r -- "$? $v" | cat');
+rewrites('echo "$((1))${v}" | cat', 'print -r -- "$((1))${v}" | cat');
+rewrites('echo $(( 1 )) $(pwd) | cat', 'print -r -- $(( 1 )) $(pwd) | cat');
+rewrites('echo "$#$1" | cat', 'print -r -- "$#$1" | cat');
+allowed("echo '$v' | cat");               // no backslash reaches echo: same bytes
+allowed('echo a\\ b \\$x "\\$y" | cat');      // escapes the shell removes
+allowed('echo hi > "$f"');                   // a redirection target is no argument
+allowed('echo hi > ${f} 2>$(mktemp)');
+allowed('command echo "$v" | cat');          // the external echo reads no escapes
+allowed('git commit -m "echo \\"$v\\" | jq"');
+allowed("cat <<'EOF' | cat\necho \"$v\"\nEOF");
+allowed('cat <<EOF | cat\necho "$v"\nEOF');
+allowed('true # echo "$v" | jq');
+allowed('grep echo "$v" | cat');
+allowed('print -r -- "$v" | cat');
+// A deny wins: the echo rewrite waits for the retry.
+reason = denied('echo "$v" | jq . && echo ${!t}');
+assert.ok(/Indirect expansion/.test(reason) && !/print -r/.test(reason), 'the deny holds no echo rewrite');
+assert.strictEqual(run(bash('echo "$v" | jq . && echo ${!t}')).hookSpecificOutput.updatedInput, undefined,
+  'a deny carries no updatedInput');
+assert.ok(/backslash escapes/.test(run(bash('echo "$v" | cat')).hookSpecificOutput.additionalContext),
+  'tells the model why');
+
 // --- several rules, heredoc, unrelated calls -----------------------------------
 rewrites('echo ===== && grep --include=*.md x . && echo =ls',
   "echo \\===== && grep --include='*.md' x . && echo \\=ls"); // every hit of every rule

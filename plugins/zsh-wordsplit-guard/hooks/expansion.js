@@ -39,6 +39,11 @@
 //      `command not found`, or the read-only `status`, with bash habits:
 //      `while read id path br`, `for path in …`, `local status=1`.
 //
+// And one builtin that reads its arguments differently:
+//
+//   7. `echo` interprets backslash escapes, bash's does not: `echo "$json" | jq`
+//      hands jq raw control characters. A consumed `echo` becomes `print -r --`.
+//
 // Rules 1 and 2 rewrite instead of denying when the word is plain literal text,
 // so the call runs with no round trip: the rewrite gives bash's reading of it
 // whenever bash's own glob matches no file. A word holding an expansion, a
@@ -50,16 +55,28 @@
 // docs/adr/0025-the-wordsplit-guard-rewrites-literal-words.md; the URL query:
 // docs/adr/0037-the-wordsplit-guard-rewrites-a-url-query-string.md; the clobber:
 // docs/adr/0042-the-wordsplit-guard-flags-a-special-parameter-clobber.md; the
-// unmatched path glob: docs/adr/0043-the-wordsplit-guard-escapes-a-path-glob-that-matches-nothing.md.
+// unmatched path glob: docs/adr/0043-the-wordsplit-guard-escapes-a-path-glob-that-matches-nothing.md;
+// the consumed echo: docs/adr/0052-the-wordsplit-guard-rewrites-a-consumed-echo.md.
 const { spawnSync } = require('child_process');
-const { readBashInput, deny, rewrite, maskedViews, maskNonSplitting } = require('./scan');
-const { FAMILIES, EXPAND_NOTHING } = require('./families');
+const { readBashInput, deny, rewrite, maskedViews, maskNonSplitting, stdoutConsumed } = require('./scan');
+const { FAMILIES, EXPAND_NOTHING, REWRITE_WHY } = require('./families');
 
 const input = readBashInput();
 if (!input) process.exit(0);
 const command = input.command;
 
-const blankRun = (m) => m.replace(/[^\n]/g, ' ');
+// `m` with every character but a newline turned into `filler`.
+const fill = (m, filler) => m.replace(/[^\n]/g, filler);
+const blankRun = (m) => fill(m, ' ');
+// `text` with every match of `nested` filled with `filler`, innermost first
+// until none is left, so an outer span can match once its inner ones are gone.
+function blankNested(text, nested, filler = ' ') {
+  for (let prev; prev !== text;) {
+    prev = text;
+    text = text.replace(nested, (m) => fill(m, filler));
+  }
+  return text;
+}
 const { words: masked, patterns } = maskedViews(command);
 // `[[ a == b ]]` and arithmetic (`(( a == b ))`, `$(( … ))`) read `==` as an
 // operator, not a word.
@@ -126,15 +143,108 @@ function isAssignment(at) {
   return before.every((w) => ASSIGNMENT.test(w)) || DECLARATION.test(before[0]);
 }
 const DECLARATION = /^(?:export|typeset|local|declare|readonly|integer|float)$/;
-// The words of its command before `at`, keywords left out.
-function wordsBefore(at) {
-  let head = words.slice(0, at).replace(/`[^`\n]*`/g, blankRun);
-  for (let prev; prev !== head;) {
-    prev = head;
-    head = head.replace(/([$<>=])\(([^()]*)\)/g, (m, sigil, body) => sigil + blankRun('(' + body + ')'));
-  }
+// The words of its command before `at` in `view`, keywords left out.
+function wordsBefore(at, view = words) {
+  const head = blankNested(view.slice(0, at).replace(/`[^`\n]*`/g, blankRun), /(?<=[$<>=])\([^()]*\)/g);
   return head.split(/[;&|()\n]/).pop().trim().split(/\s+/)
     .filter((w) => w && !/^(?:\{|!|then|do|else|time|while|until|if|elif)$/.test(w));
+}
+
+// The length of the expansion at `at` when it can only yield a number, which
+// holds no backslash: `$#`, `$?`, `$$`, `$!` or `$(( … ))`; else 0.
+function numberAt(at) {
+  if (/^\$[#?$!]/.test(command.slice(at, at + 2))) return 2;
+  if (!command.startsWith('$((', at)) return 0;
+  for (let i = at + 1, depth = 0; i < command.length; i++) {
+    if (command[i] === '(') depth++;
+    else if (command[i] === ')' && --depth === 0) return i - at + 1;
+  }
+  return 0;
+}
+
+// Whether the text `from`..`end` hands `echo` a `$` expansion that may hold a
+// backslash, or a backslash that survives quote removal: `\=` or `a\ b`
+// unquoted, and `\$` in double quotes, reach it as plain text, the same in
+// both shells. `counts(i)` skips redirection targets.
+function reachesEcho(from, end, counts) {
+  let quote = '';
+  for (let i = from; i < end; i++) {
+    const ch = command[i];
+    if (quote === "'") { if (ch === "'") quote = ''; else if (ch === '\\' && counts(i)) return true; continue; }
+    if (ch === '$' && counts(i)) {
+      const number = numberAt(i);
+      if (!number) return true;
+      i += number - 1;
+      continue;
+    }
+    if (ch === '\\') {
+      const next = command[i + 1];
+      if (counts(i) && (next === '\\' || (quote === '"' && !/[$`"\n]/.test(next)))) return true;
+      i++;
+    } else if (ch === '"') quote = quote ? '' : '"';
+    else if (ch === "'" && !quote) quote = "'";
+  }
+  return false;
+}
+
+// The `echo` at `at` as `print -r --`, or null unless zsh's `echo` would hand
+// a consumer other bytes than bash's (ADR-0052).
+//
+// It reads `masked`, not `words`: a substitution inside `[[ … ]]` or `(( … ))`
+// is a command of its own, and its `echo` feeds a consumer like any other.
+function echoEdit(at) {
+  if (!echoIsBuiltinCommand(at)) return null;
+  const span = echoSpan(at);
+  if (!stdoutConsumed(span.view, at, span.from) || !echoReadsBackslash(span)) return null;
+  return echoFlagsEdit(at, span);
+}
+
+// Whether the `echo` at `at` is the builtin in command position, after
+// assignments or `builtin` only: `command echo` runs the external one, which
+// reads no escapes.
+function echoIsBuiltinCommand(at) {
+  const before = wordsBefore(at, masked);
+  return before.slice(before.findLastIndex((w) => w.includes('`')) + 1)
+    .every((w) => w === 'builtin' || ASSIGNMENT.test(w));
+}
+
+// The command of the `echo` at `at`: `view` is `masked` with the substitutions
+// and parameters nested after `echo` blanked, and its arguments run from
+// `from` to `end`. A backtick closes the one the `echo` stands in, if any.
+function echoSpan(at) {
+  const from = at + 'echo'.length;
+  const inBacktick = (masked.slice(0, at).match(/`/g) || []).length % 2 === 1;
+  const nested = new RegExp('\\$\\{[^{}]*\\}|\\([^()]*\\)' + (inBacktick ? '' : '|`[^`]*`'), 'g');
+  const rest = blankNested(masked.slice(from), nested, '_');
+  const stop = rest.search(/[;|\n)}`]|(?<![<>])&(?!>)/);
+  return { view: masked.slice(0, from) + rest, from: from, end: from + (stop === -1 ? rest.length : stop) };
+}
+
+// Whether an argument hands the `echo` of `span` a `$` or a backslash it reads.
+// Redirection targets are not arguments.
+function echoReadsBackslash({ view, from, end }) {
+  const args = view.slice(from, end).replace(/(?:\d*[<>]+[&|]?|&>>?)\s*\S*/g, blankRun);
+  return reachesEcho(from, end, (i) => args[i - from] !== ' ');
+}
+
+// The edit for the `echo` at `at` given its flags: none (`--` counts as none:
+// both shells print it as data) or a sole unquoted `-n`; else null. bash takes
+// every leading `-[neE]+` word as flags, and zsh stops at `-`: after `-n`, any
+// `-…` word is left alone.
+function echoFlagsEdit(at, { from, end }) {
+  // The argument after `offset`: as written, as masked, and the offset past it.
+  const argAt = (offset) => {
+    const m = /^\s+(\S+)/.exec(masked.slice(from + offset, end));
+    if (!m) return { text: '', masked: '', next: offset };
+    const next = offset + m.index + m[0].length;
+    return { text: command.substr(from + next - m[1].length, m[1].length), masked: m[1], next: next };
+  };
+  const isFlag = (arg) => /^-(?!-$)/.test(arg.text.replace(/['"\\]/g, ''));
+  const first = argAt(0);
+  if (!isFlag(first)) return { start: at, length: 4, from: 'echo', to: 'print -r --' };
+  if (first.text !== '-n' || first.masked !== '-n' || isFlag(argAt(first.next))) return null;
+  const length = first.next + 4;
+  return { start: at, length: length, from: command.substr(at, length), to: 'print -rn --' };
 }
 
 // What a parameter pattern holds, from `from` up to the `/` that starts the
@@ -463,6 +573,18 @@ const RULES = [
         : trap + 'zsh has no flag for it: do it in python or sed.';
     },
   },
+  {
+    family: 'echo',
+    // zsh's `echo` reads backslash escapes, bash's does not: `echo "$json" | jq`
+    // hands jq raw control characters (ADR-0052).
+    view: masked,
+    regex: /(?<=^|[\s;&|(`{])echo(?=[\s;&|)<>`}]|$)/g,
+    reason(m) {
+      m.edit = echoEdit(m.index);
+      return m.edit && 'echo';
+    },
+    rewrite: (m) => m.edit,
+  },
 ];
 
 // A rule without a known family would ship without its session-summary line,
@@ -498,8 +620,14 @@ if (reasons.length) {
   for (const e of edits.sort((a, b) => b.start - a.start)) {
     rewritten = rewritten.slice(0, e.start) + e.to + rewritten.slice(e.start + e.length);
   }
+  // A family without a REWRITE_WHY clause quotes a word zsh would expand.
+  const families = [...editFamilies];
+  const quoting = families.every((f) => !REWRITE_WHY[f]);
+  const why = [!families.every((f) => REWRITE_WHY[f]) && 'which would otherwise expand them',
+    ...families.map((f) => REWRITE_WHY[f])].filter(Boolean).join(' and ');
   rewrite(input.toolInput, rewritten, 'zsh-wordsplit-guard rewrote ' +
     edits.reverse().map((e) => '`' + e.from + '` as `' + e.to + '`').join(', ') +
-    ': the Bash tool runs zsh, which would otherwise expand them. The command ' +
-    'ran with that quoting; write it yourself next time.', [...editFamilies]);
+    ': the Bash tool runs zsh, ' + why + '. The command ran ' +
+    (quoting ? 'with that quoting' : 'rewritten') + '; write it yourself next time.',
+    [...editFamilies]);
 }

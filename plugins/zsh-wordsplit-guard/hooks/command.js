@@ -9,7 +9,7 @@
 // for guard.js's loop items. Scope, what is not read and the measurement:
 // docs/adr/0031-the-wordsplit-guard-flags-a-stored-command.md. Stored arguments
 // also cover values from substitutions: docs/adr/0032-the-wordsplit-guard-flags-stored-arguments-and-history-modifiers.md.
-const { readBashInput, deny, maskedViews, maskNonSplitting, noSplitOptedOut, NOSPLIT_OPT_OUT_HINT } = require('./scan');
+const { readBashInput, deny, maskedViews, maskNonSplitting, noSplitOptedOut, NOSPLIT_OPT_OUT_HINT, stdoutConsumed } = require('./scan');
 
 const input = readBashInput();
 if (!input || noSplitOptedOut(input)) process.exit(0);
@@ -76,52 +76,6 @@ function reassignedBefore(name, from, to) {
   return false;
 }
 
-// Whether `text`, following an argument or a group's closing word, pipes or
-// redirects stdout: `>f`, `1>f`, `>>f`, `&>f`, `| x`; not `2>f`, `2>&1`, `>&2`
-// or `||`, which leave stdout on the tool output.
-function sendsStdoutAway(text) {
-  // Up to the command's end; `&>` and `>&` are redirections, not separators.
-  const rest = /^(?:[^;&|\n)}`]|&(?=>)|(?<=>)&)*/.exec(text)[0];
-  const next = text.slice(rest.length);
-  return /(?<![\d>&])(?:1?>>?|&>>?)(?!&)/.test(rest) || (next[0] === '|' && next[1] !== '|');
-}
-
-// What opens or closes a group: substitutions, parentheses, braces, backticks,
-// and compound keywords in command position.
-const GROUP_TOKEN = /\$\(|[<>]\(|[(){}`]|(?<=(?:^|[;&|\n(){]|\b(?:then|do|else|elif))\s*)(?:if|while|until|for|select|case|fi|done|esac)\b/g;
-
-// Whether the argument `found` hands its stdout to a consumer: a pipe or
-// redirection after it, an enclosing substitution, or an enclosing group whose
-// closing word pipes or redirects.
-// shortcut: a function body counts as a group, so `f() { echo $v; }; x=$(f)` is allowed; follow calls if that bites.
-function stdoutConsumed(found) {
-  const end = found.index + found[0].length;
-  const groups = [];
-  // Pushes an opener, pops on a closer; true when it closed a group. A `)` in
-  // a `case` closes a pattern, not a group.
-  const step = (token) => {
-    const top = groups[groups.length - 1];
-    if ((token === '`' && top === '`') || (token === ')' && top !== 'case') ||
-      /^(?:\}|fi|done|esac)$/.test(token)) return groups.pop() !== undefined;
-    if (token === ')') return false;
-    groups.push(/^(?:\$\(|[<>]\(|`|case)$/.test(token) ? token : 'group');
-    return false;
-  };
-  const blank = (text) => text.replace(/\$\{[^}]*\}/g, (m) => '_'.repeat(m.length));
-  for (const m of blank(words.slice(0, found.index)).matchAll(GROUP_TOKEN)) step(m[0]);
-  if (groups.some((g) => g !== 'group' && g !== 'case')) return true;
-  const after = blank(words.slice(end));
-  if (sendsStdoutAway(after)) return true;
-  let level = groups.length;
-  for (const m of after.matchAll(GROUP_TOKEN)) {
-    if (!level) break;
-    if (!step(m[0]) || groups.length >= level) continue;
-    level = groups.length;
-    if (sendsStdoutAway(after.slice(m.index + m[0].length))) return true;
-  }
-  return false;
-}
-
 let hit = null;
 for (const a of words.matchAll(new RegExp(ASSIGNMENT_AT + '([A-Za-z_]\\w*)=', 'g'))) {
   const at = a.index + a[0].length;
@@ -148,7 +102,7 @@ for (const a of words.matchAll(new RegExp(ASSIGNMENT_AT + '([A-Za-z_]\\w*)=', 'g
     if (!command || /^(?:case|for|select|eval)\b/.test(command)) continue;
     // echo/print joins its arguments with spaces: on the tool output only
     // whitespace differs, but a consumer reads other lines than in bash (#570).
-    if (/^(?:echo|print)\b/.test(command) && !stdoutConsumed(found)) continue;
+    if (/^(?:echo|print)\b/.test(command) && !stdoutConsumed(words, found.index, found.index + found[0].length)) continue;
     deny('zsh-wordsplit-guard: silent non-split. `' + found[0] + '` as an unquoted ' +
       'argument after assigning `' + name + '` a multi-word value or command substitution ' +
       'stays ONE argument: the Bash tool runs zsh, where parameter expansion is not word-split. ' +
