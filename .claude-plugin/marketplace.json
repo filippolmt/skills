@@ -1324,8 +1324,8 @@
         "source": "git-subdir",
         "url": "https://github.com/pbakaus/impeccable",
         "path": "plugin",
-        "ref": "skill-v4.12.1",
-        "sha": "4192acd317acc338a5e2a931eec6ba483af81698"
+        "ref": "skill-v4.13.0",
+        "sha": "ffa209d130a8f7dd46f63b461d26c7d3f0a32911"
       },
       "description": "Design fluency for frontend development. 1 skill with 24 commands (/impeccable polish, /impeccable audit, /impeccable critique, etc.) and curated anti-pattern detection.",
       "author": {
