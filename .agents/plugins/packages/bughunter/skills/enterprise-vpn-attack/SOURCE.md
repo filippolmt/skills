@@ -2,7 +2,7 @@
 
 Vendored copy — **do not edit**. Regenerate with `node scripts/gen-skills-tree.js`.
 
-- **Upstream**: https://github.com/elementalsouls/Claude-BugHunter/tree/99424593d1f480057c504aefc6af5eb1b8ac3c51/skills/enterprise-vpn-attack
-- **Commit**: `99424593d1f480057c504aefc6af5eb1b8ac3c51`
+- **Upstream**: https://github.com/elementalsouls/Claude-BugHunter/tree/d7fd6ce39697d6b7f1c2aa777eb3d732e3908be4/skills/enterprise-vpn-attack
+- **Commit**: `d7fd6ce39697d6b7f1c2aa777eb3d732e3908be4`
 - **Licence**: `LICENSE`, `LICENSE-CONTENT`, copied beside this file
 - **Catalog entry**: `bughunter` in `.claude-plugin/marketplace.json`
