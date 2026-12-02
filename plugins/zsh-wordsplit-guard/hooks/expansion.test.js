@@ -294,6 +294,14 @@ for (const flags of ['-e', '-E', '-ne', '-en', '-x', '-', '--', '"-n"']) allowed
 // and zsh ends its flags at `-`: after `-n`, any `-…` word is left alone.
 for (const flags of ['-n -e', '-n -E', '-n -n', '-n "-e"', '-n -', '-n --', '-n -x']) allowed('echo ' + flags + ' "$v" | cat');
 allowed('echo hello | cat');
+// A number never holds a backslash: arithmetic and `$#`, `$?`, `$$`, `$!`.
+allowed('echo "exit=$?" >> log');
+allowed('echo $$ $! $# $#v | cat');
+allowed('echo "$((n + 1))" $(( $(wc -l < f) * 2 )) | cat');
+rewrites('echo "$? $v" | cat', 'print -r -- "$? $v" | cat');
+rewrites('echo "$((1))${v}" | cat', 'print -r -- "$((1))${v}" | cat');
+rewrites('echo $(( 1 )) $(pwd) | cat', 'print -r -- $(( 1 )) $(pwd) | cat');
+rewrites('echo "$#$1" | cat', 'print -r -- "$#$1" | cat');
 allowed("echo '$v' | cat");               // no backslash reaches echo: same bytes
 allowed('echo a\\ b \\$x "\\$y" | cat');      // escapes the shell removes
 allowed('echo hi > "$f"');                   // a redirection target is no argument

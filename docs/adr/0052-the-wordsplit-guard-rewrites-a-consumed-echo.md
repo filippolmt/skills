@@ -37,7 +37,9 @@ an unquoted `echo` argument, so the quoted form passed.
 - An argument hands `echo` a `$` (any quoting), or a backslash that survives
   quote removal: anything in single quotes, `\\`, or `\x` in double quotes for
   an `x` other than `$`, `` ` ``, `"` or a newline. A redirection target is no
-  argument.
+  argument. A `$` that can only yield a number does not count, since a number
+  holds no backslash: `$((…))`, `$#` (and `$#name`), `$?`, `$$`, `$!`. Any
+  other `$`, `$(…)` and `${…}` included, does.
 - Its first argument is no flag, or exactly an unquoted `-n` followed by no
   other `-…` word. `-e`, `-E`, a cluster (`-ne`), any other `-…` word, `-` and
   `--` are left alone: the hook never guesses a meaning it cannot keep. bash

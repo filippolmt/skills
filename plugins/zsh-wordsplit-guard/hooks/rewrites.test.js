@@ -264,6 +264,9 @@ const CASES = [
   { hook: 'expansion', applied: true, bash: "echo 'a\\nb' |& od -c; cat <(echo 'c\\td') | od -c" },
   // `$` in single quotes and backslashes the shell removes reach `echo` as plain text.
   { hook: 'expansion', allowed: true, bash: "echo '$v' | od -c" },
+  // A number holds no backslash: arithmetic and the numeric special parameters.
+  { hook: 'expansion', allowed: true, bash: 'true; echo "$? $((1 + 2)) $#" | od -c' }, // `$!` differs unset: empty in bash, 0 in zsh
+  { hook: 'expansion', applied: true, setup: 'v=\'a\\nb\'', bash: 'true; echo "$? $v" | od -c' },
   { hook: 'expansion', allowed: true, bash: 'echo a\\ b \\$x "\\$y" | od -c' },
   // A `$` only in a redirection target hands `echo` nothing to read.
   { hook: 'expansion', allowed: true, setup: 'f=f.out', bash: 'echo hi > "$f"; od -c "$f"; rm "$f"' },

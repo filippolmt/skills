@@ -148,16 +148,33 @@ function wordsBefore(at, view = words) {
     .filter((w) => w && !/^(?:\{|!|then|do|else|time|while|until|if|elif)$/.test(w));
 }
 
-// Whether the text `from`..`end` hands `echo` a `$` expansion or a backslash
-// that survives quote removal: `\=` or `a\ b` unquoted, and `\$` in double
-// quotes, reach it as plain text, the same in both shells. `counts(i)` skips
-// redirection targets.
+// The length of the expansion at `at` when it can only yield a number, which
+// holds no backslash: `$#`, `$?`, `$$`, `$!` or `$(( … ))`; else 0.
+function numberAt(at) {
+  if (/^\$[#?$!]/.test(command.slice(at, at + 2))) return 2;
+  if (!command.startsWith('$((', at)) return 0;
+  for (let i = at + 1, depth = 0; i < command.length; i++) {
+    if (command[i] === '(') depth++;
+    else if (command[i] === ')' && --depth === 0) return i - at + 1;
+  }
+  return 0;
+}
+
+// Whether the text `from`..`end` hands `echo` a `$` expansion that may hold a
+// backslash, or a backslash that survives quote removal: `\=` or `a\ b`
+// unquoted, and `\$` in double quotes, reach it as plain text, the same in
+// both shells. `counts(i)` skips redirection targets.
 function reachesEcho(from, end, counts) {
   let quote = '';
   for (let i = from; i < end; i++) {
     const ch = command[i];
     if (quote === "'") { if (ch === "'") quote = ''; else if (ch === '\\' && counts(i)) return true; continue; }
-    if (ch === '$' && counts(i)) return true;
+    if (ch === '$' && counts(i)) {
+      const number = numberAt(i);
+      if (!number) return true;
+      i += number - 1;
+      continue;
+    }
     if (ch === '\\') {
       const next = command[i + 1];
       if (counts(i) && (next === '\\' || (quote === '"' && !/[$`"\n]/.test(next)))) return true;
