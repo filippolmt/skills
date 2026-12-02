@@ -262,11 +262,22 @@ const CASES = [
   { hook: 'expansion', applied: true, setup: 'a=\'x\\ty\'; b=\'1\\\\2\'',
     bash: '{ echo "$a"; echo "$b"; } | od -c; for x in "$a" "$b"; do echo "$x"; done | od -c' },
   { hook: 'expansion', applied: true, bash: "echo 'a\\nb' |& od -c; cat <(echo 'c\\td') | od -c" },
+  // `$` in single quotes and backslashes the shell removes reach `echo` as plain text.
+  { hook: 'expansion', allowed: true, bash: "echo '$v' | od -c" },
+  { hook: 'expansion', allowed: true, bash: 'echo a\\ b \\$x "\\$y" | od -c' },
+  // A `$` only in a redirection target hands `echo` nothing to read.
+  { hook: 'expansion', allowed: true, setup: 'f=f.out', bash: 'echo hi > "$f"; od -c "$f"; rm "$f"' },
+  { hook: 'expansion', applied: true, setup: 'v=\'a\\nb\'; f=f.out', bash: 'echo "$v" > "$f"; od -c "$f"; rm "$f"' },
   // Exempt: output only to the tool output (no backslash here: the exemption
   // accepts the cosmetic difference), the external `echo`, flags other than a
   // sole `-n`. Each beside the nearest form the hook rewrites.
   { hook: 'expansion', allowed: true, setup: 'v=\'a b\'', bash: 'echo "$v"' },
   { hook: 'expansion', applied: true, setup: 'v=\'a\\nb\'', bash: 'echo "$v" | od -c' },
+  // Redirections that leave stdout on the tool output: the nearest rewritten
+  // form pipes stdout after the same redirection.
+  { hook: 'expansion', allowed: true, setup: 'v=\'a b\'', bash: 'echo "$v" 2>err.out; rm err.out' },
+  { hook: 'expansion', applied: true, setup: 'v=\'a\\nb\'', bash: 'echo "$v" 2>err.out | od -c; rm err.out' },
+  { hook: 'expansion', allowed: true, setup: 'v=\'a\\nb\'', bash: 'echo "$v" >&2' },
   { hook: 'expansion', allowed: true, setup: 'v=\'a\\nb\'', bash: 'command echo "$v" | od -c' },
   { hook: 'expansion', applied: true, setup: 'v=\'a\\nb\'', bash: 'builtin echo "$v" | od -c' },
   { hook: 'expansion', allowed: true, setup: 'v=\'a\\nb\'',
