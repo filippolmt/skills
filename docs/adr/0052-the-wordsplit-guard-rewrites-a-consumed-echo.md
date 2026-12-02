@@ -66,6 +66,13 @@ does, and `--` keeps a value starting with `-` as data. That last point departs
 from bash on purpose: `v=-n; echo "$v"` prints nothing in both shells, the
 rewrite prints `-n`.
 
+Considered: `echo -E` as the rewrite. Measured under bash and `zsh -f`, it
+matches bash on flag-like values (`-n`, `-e`, `-ne`) but drops a sole `-`, which
+bash prints. Both forms depart from bash on one class of rare values; the choice
+goes to the one that never loses data. Reading `-n` out of a value is bash's own
+trap, not a reading worth reproducing, and the family line should teach a form
+that prints a value as data (`print -r --`), not another `echo`.
+
 **Narrowed from #915.** The issue said "a backslash, in any quoting". An
 unquoted `\=` or `a\ b` never reaches `echo` as a backslash, so both shells print
 the same bytes. Counting it would also make the guard rewrite its own output: the
