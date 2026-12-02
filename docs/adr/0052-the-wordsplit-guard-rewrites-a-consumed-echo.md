@@ -26,6 +26,14 @@ an unquoted `echo` argument, so the quoted form passed.
   `stdoutConsumed()` in `scan.js`: a pipe (`|`, `|&`), a stdout redirection, an
   enclosing substitution, or an enclosing group whose closing word pipes or
   redirects stdout. `2>f`, `2>&1` and `>&2` alone do not count.
+  A `>&2` on the `echo` itself also overrides what encloses it:
+  `x=$(echo "$v" >&2)` and `{ echo "$v" >&2; } | cat` are left alone, since
+  the redirection replaces the stdout the `echo` inherits. Beside a pipe or a
+  file it does not: under zsh 5.9 (`zsh -f`), MULTIOS tees `echo "$v" >&2 | cat`
+  into both stderr and `cat`, so that form is still rewritten, although bash
+  pipes nothing. The second review proposed leaving it alone; the measurement
+  overruled it. The change lives in `stdoutConsumed()`, so `command.js` follows
+  it too (ADR-0035, amended).
 - An argument hands `echo` a `$` (any quoting), or a backslash that survives
   quote removal: anything in single quotes, `\\`, or `\x` in double quotes for
   an `x` other than `$`, `` ` ``, `"` or a newline. A redirection target is no

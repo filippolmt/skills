@@ -278,6 +278,9 @@ const CASES = [
   { hook: 'expansion', allowed: true, setup: 'v=\'a b\'', bash: 'echo "$v" 2>err.out; rm err.out' },
   { hook: 'expansion', applied: true, setup: 'v=\'a\\nb\'', bash: 'echo "$v" 2>err.out | od -c; rm err.out' },
   { hook: 'expansion', allowed: true, setup: 'v=\'a\\nb\'', bash: 'echo "$v" >&2' },
+  // `>&2` on the `echo` itself replaces the stdout a substitution or group reads.
+  { hook: 'expansion', allowed: true, setup: 'v=\'a\\nb\'',
+    bash: 'x=$(echo "$v" >&2); echo "[$x]"; { echo "$v" >&2; } | od -c' },
   { hook: 'expansion', allowed: true, setup: 'v=\'a\\nb\'', bash: 'command echo "$v" | od -c' },
   { hook: 'expansion', applied: true, setup: 'v=\'a\\nb\'', bash: 'builtin echo "$v" | od -c' },
   { hook: 'expansion', allowed: true, setup: 'v=\'a\\nb\'',

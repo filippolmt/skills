@@ -274,6 +274,17 @@ rewrites('echo "$v" --x=*.md | cat', "print -r -- \"$v\" --x='*.md' | cat");
 allowed('echo "$v"');
 allowed('echo "$v" 2>&1');
 allowed('echo "$v" >&2');
+// `>&2` on the `echo` itself replaces the stdout it inherits from a substitution
+// or group. Beside a pipe or a file, zsh's MULTIOS writes to both (ADR-0035).
+allowed('x=$(echo "$v" >&2)');
+allowed('x=`echo "$v" 1>&2`');
+allowed('{ echo "$v" >&2; } | cat');
+allowed('if true; then echo "$v" >&2; fi > f');
+allowed('{ { echo "$v"; } >&2; } | cat');
+rewrites('echo "$v" >&2 | cat', 'print -r -- "$v" >&2 | cat');
+rewrites('echo "$v" 1>&2 | cat', 'print -r -- "$v" 1>&2 | cat');
+rewrites('{ echo "$v"; } >&2 | cat', '{ print -r -- "$v"; } >&2 | cat');
+rewrites('echo "$v" >&2 > f', 'print -r -- "$v" >&2 > f');
 allowed('echo "$v" 2>err');
 allowed('echo "$v" || exit 1');
 allowed('echo "$v"; x | y');

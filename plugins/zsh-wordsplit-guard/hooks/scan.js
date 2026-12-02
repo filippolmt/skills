@@ -175,50 +175,62 @@ function noSplitOptedOut(input) {
 const NOSPLIT_OPT_OUT_HINT = 'Deliberate non-split: [nosplit] in the description, or ' +
   'ALLOW_ZSH_NOSPLIT=1 for the session.';
 
-// Whether `text`, following an argument or a group's closing word, pipes or
-// redirects stdout: `>f`, `1>f`, `>>f`, `&>f`, `| x`; not `2>f`, `2>&1`, `>&2`
-// or `||`, which leave stdout on the tool output.
-function sendsStdoutAway(text) {
+// Where `text`, following an argument or a group's closing word, sends that
+// command's stdout: true for a consumer (`>f`, `1>f`, `>>f`, `&>f`, `| x`),
+// false for the tool output alone (`>&2`, `1>&2`: a redirection replaces the
+// stdout the command inherits), null when it leaves stdout as inherited (`2>f`,
+// `2>&1`, `||`, nothing). zsh's MULTIOS writes to every stdout target, so a
+// file or pipe beside `>&2` still counts.
+function stdoutRoute(text) {
   // Up to the command's end; `&>` and `>&` are redirections, not separators.
   const rest = /^(?:[^;&|\n)}`]|&(?=>)|(?<=>)&)*/.exec(text)[0];
   const next = text.slice(rest.length);
-  return /(?<![\d>&])(?:1?>>?|&>>?)(?!&)/.test(rest) || (next[0] === '|' && next[1] !== '|');
+  if (/(?<![\d>&])(?:1?>>?|&>>?)(?!&)/.test(rest) || (next[0] === '|' && next[1] !== '|')) return true;
+  return /(?<![\d>&])1?>&\s*(?:[02-9]|-)/.test(rest) ? false : null;
 }
+
+// A group whose output a command reads: `$(…)`, `<(…)`, `>(…)`, backticks.
+const SUBSTITUTION = /^(?:\$\(|[<>]\(|`)$/;
 
 // What opens or closes a group: substitutions, parentheses, braces, backticks,
 // and compound keywords in command position.
 const GROUP_TOKEN = /\$\(|[<>]\(|[(){}`]|(?<=(?:^|[;&|\n(){]|\b(?:then|do|else|elif))\s*)(?:if|while|until|for|select|case|fi|done|esac)\b/g;
 
-// Whether the text at `start`..`end` of the masked view `words` hands its
+// Whether the text at `start`..`end` of the masked view `view` hands its
 // stdout to a consumer: a pipe or redirection after it, an enclosing
-// substitution, or an enclosing group whose closing word pipes or redirects
-// (ADR-0035). Shared by every hook script that needs that definition.
+// substitution, or an enclosing group whose closing word pipes or redirects,
+// unless a `>&2` nearer to it sends stdout to the tool output (ADR-0035).
+// Shared by every hook script that needs that definition.
 // shortcut: a function body counts as a group, so `f() { echo $v; }; x=$(f)` is allowed; follow calls if that bites.
-function stdoutConsumed(words, start, end) {
+function stdoutConsumed(view, start, end) {
   const groups = [];
-  // Pushes an opener, pops on a closer; true when it closed a group. A `)` in
-  // a `case` closes a pattern, not a group.
+  // Pushes an opener, pops on a closer and returns what it closed. A `)` in a
+  // `case` closes a pattern, not a group.
   const step = (token) => {
     const top = groups[groups.length - 1];
     if ((token === '`' && top === '`') || (token === ')' && top !== 'case') ||
-      /^(?:\}|fi|done|esac)$/.test(token)) return groups.pop() !== undefined;
-    if (token === ')') return false;
-    groups.push(/^(?:\$\(|[<>]\(|`|case)$/.test(token) ? token : 'group');
-    return false;
+      /^(?:\}|fi|done|esac)$/.test(token)) return groups.pop();
+    if (token !== ')') groups.push(/^(?:\$\(|[<>]\(|`|case)$/.test(token) ? token : 'group');
+    return undefined;
   };
   const blank = (text) => text.replace(/\$\{[^}]*\}/g, (m) => '_'.repeat(m.length));
-  for (const m of blank(words.slice(0, start)).matchAll(GROUP_TOKEN)) step(m[0]);
-  if (groups.some((g) => g !== 'group' && g !== 'case')) return true;
-  const after = blank(words.slice(end));
-  if (sendsStdoutAway(after)) return true;
+  for (const m of blank(view.slice(0, start)).matchAll(GROUP_TOKEN)) step(m[0]);
+  // From the command outward: the first redirection or pipe decides, and an
+  // enclosing substitution reads whatever reaches it.
+  const after = blank(view.slice(end));
+  const own = stdoutRoute(after);
+  if (own !== null) return own;
   let level = groups.length;
   for (const m of after.matchAll(GROUP_TOKEN)) {
     if (!level) break;
-    if (!step(m[0]) || groups.length >= level) continue;
+    const closed = step(m[0]);
+    if (!closed || groups.length >= level) continue;
     level = groups.length;
-    if (sendsStdoutAway(after.slice(m.index + m[0].length))) return true;
+    if (SUBSTITUTION.test(closed)) return true;
+    const route = stdoutRoute(after.slice(m.index + m[0].length));
+    if (route !== null) return route;
   }
-  return false;
+  return groups.slice(0, level).some((g) => SUBSTITUTION.test(g));
 }
 
 module.exports = { readPayload, readBashInput, deny, rewrite, maskedViews, maskNonSplitting, noSplitOptedOut, NOSPLIT_OPT_OUT_HINT, stdoutConsumed };
