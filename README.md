@@ -204,17 +204,27 @@ array or `${=DC}` as the fix
 /plugin install zsh-wordsplit-guard@filippo-skills
 ```
 
-The same plugin catches five more zsh traps: a word starting with `=`
-(`echo =====`, `[ a == b ]`), a glob in a flag value (`--include=*.md`),
-parentheses in a `${var/pattern/…}` pattern
+The same plugin catches more zsh traps: a word starting with `=`
+(`echo =====`, `[ a == b ]`), a glob in a flag value (`--include=*.md`), a URL
+query or a path glob that matches nothing, parentheses in a `${var/pattern/…}`
+pattern
 ([ADR-0022](docs/adr/0022-the-wordsplit-guard-also-flags-zsh-expansions.md)),
+a `$name:` history modifier
+([ADR-0032](docs/adr/0032-the-wordsplit-guard-flags-stored-arguments-and-history-modifiers.md)),
 bash's `${!name}`
-([ADR-0023](docs/adr/0023-the-wordsplit-guard-flags-indirect-expansion.md)), and
-bash's `${v@Q}` transformations
-([ADR-0030](docs/adr/0030-the-wordsplit-guard-flags-parameter-transformations.md)). The
-first two are rewritten in place when the word is literal text, and the call runs
+([ADR-0023](docs/adr/0023-the-wordsplit-guard-flags-indirect-expansion.md)) and
+`${v@Q}` transformations
+([ADR-0030](docs/adr/0030-the-wordsplit-guard-flags-parameter-transformations.md)),
+an assignment to `path` or `status`
+([ADR-0042](docs/adr/0042-the-wordsplit-guard-flags-a-special-parameter-clobber.md)),
+and an `echo` whose output is piped, redirected or captured, where zsh reads
+backslash escapes
+([ADR-0052](docs/adr/0052-the-wordsplit-guard-rewrites-a-consumed-echo.md)).
+Literal words and that `echo` are rewritten in place, and the call runs
 ([ADR-0025](docs/adr/0025-the-wordsplit-guard-rewrites-literal-words.md)); the
-rest are denied with their zsh rewrite.
+rest are denied with their zsh rewrite. The rules are stated at session start,
+one line per family
+([ADR-0044](docs/adr/0044-the-wordsplit-guard-states-its-rule-families-at-session-start.md)).
 
 Nothing depends on it — install it if your Bash commands run under zsh.
 

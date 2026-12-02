@@ -262,7 +262,21 @@ const CASES = [
   { hook: 'expansion', applied: true, setup: 'a=\'x\\ty\'; b=\'1\\\\2\'',
     bash: '{ echo "$a"; echo "$b"; } | od -c; for x in "$a" "$b"; do echo "$x"; done | od -c' },
   { hook: 'expansion', applied: true, bash: "echo 'a\\nb' |& od -c; cat <(echo 'c\\td') | od -c" },
+  // Exempt: output only to the tool output (no backslash here: the exemption
+  // accepts the cosmetic difference), the external `echo`, flags other than a
+  // sole `-n`. Each beside the nearest form the hook rewrites.
+  { hook: 'expansion', allowed: true, setup: 'v=\'a b\'', bash: 'echo "$v"' },
+  { hook: 'expansion', applied: true, setup: 'v=\'a\\nb\'', bash: 'echo "$v" | od -c' },
+  { hook: 'expansion', allowed: true, setup: 'v=\'a\\nb\'', bash: 'command echo "$v" | od -c' },
+  { hook: 'expansion', applied: true, setup: 'v=\'a\\nb\'', bash: 'builtin echo "$v" | od -c' },
+  { hook: 'expansion', allowed: true, setup: 'v=\'a\\nb\'',
+    bash: 'echo -e "$v" | od -c; echo -ne "$v" | od -c; echo -n -e "$v" | od -c' },
   { hook: 'expansion', applied: true, setup: 'out=\'a\\nb\'', bash: 'echo -n "$out" | od -c' },
+  // A substitution inside `[[ … ]]` or an assignment, and a keyword as an argument.
+  { hook: 'expansion', applied: true, setup: 'v=\'a\\nb\'',
+    bash: '[[ $(echo "$v" | wc -c) -eq 5 ]] && echo five || echo other; x=$(echo "$v"); export y=$(echo "$v"); printf "%s|%s" "$x" "$y" | od -c' },
+  { hook: 'expansion', applied: true, setup: 'v=\'a\\nb\'', bash: 'echo done "$v" | od -c' },
+  { hook: 'expansion', allowed: true, setup: 'v=\'a\\nb\'', bash: 'case echo in "$v") echo no;; *) echo yes;; esac | od -c' },
   // bash's `echo` takes `-n` from a value as its flag, so the value here is not one.
   { hook: 'expansion', applied: true, setup: 'v=\'-x\\n1\'', bash: 'echo "$v" | od -c' },
   { hook: 'expansion', applied: true, setup: 'a=\'1\\n2\'; b=\'3\\c4\'',

@@ -18,7 +18,10 @@ an unquoted `echo` argument, so the quoted form passed.
 
 - `echo` is the builtin in command position: after a command boundary, a
   keyword, assignment prefixes or `builtin`. `command echo` runs the external
-  `echo`, which reads no escapes, and is left alone.
+  `echo`, which reads no escapes, and is left alone. A substitution inside
+  `[[ … ]]` or `(( … ))` counts: the rule reads the masked view before
+  `maskNonSplitting()` blanks those, so `[[ $(echo "$v" | tr a b) == x ]]` is
+  rewritten. The other rules still read the blanked view.
 - Its stdout reaches a consumer, by ADR-0035's definition through the shared
   `stdoutConsumed()` in `scan.js`: a pipe (`|`, `|&`), a stdout redirection, an
   enclosing substitution, or an enclosing group whose closing word pipes or
@@ -27,11 +30,25 @@ an unquoted `echo` argument, so the quoted form passed.
   quote removal: anything in single quotes, `\\`, or `\x` in double quotes for
   an `x` other than `$`, `` ` ``, `"` or a newline. A redirection target is no
   argument.
-- Its first argument is no flag, or exactly an unquoted `-n`. `-e`, `-E`, a
-  cluster (`-ne`), any other `-…` word, `-` and `--` are left alone: the hook
-  never guesses a meaning it cannot keep.
+- Its first argument is no flag, or exactly an unquoted `-n` followed by no
+  other `-…` word. `-e`, `-E`, a cluster (`-ne`), any other `-…` word, `-` and
+  `--` are left alone: the hook never guesses a meaning it cannot keep. bash
+  reads every leading `-[neE]+` word as flags, so `echo -n -e "$v"` interprets
+  escapes there too, and zsh ends its flags at a sole `-`. The first cut
+  rewrote `echo -n -e "$v" | cat` into `print -rn -- -e "$v" | cat`, printing
+  `-e` and the value raw; review caught it.
 
-Arguments are copied byte for byte. `print` joins them with spaces as `echo`
+ADR-0025's condition, that the hook rewrites only plain literal text, applies
+to the text it edits: the word `echo` (and a sole `-n`), which is always
+literal. The arguments are not edited, so an expansion among them does not
+block the rewrite.
+
+A `$` in single quotes (`echo '$v' | cat`) does not trigger the rule: it never
+reaches `echo` as an expansion, only as the text `$v`. Leaving it alone is
+harmless because zsh's `echo` changes only backslash sequences; a single-quoted
+argument holding a backslash does trigger it.
+
+`print` joins them with spaces as `echo`
 does, and `--` keeps a value starting with `-` as data. That last point departs
 from bash on purpose: `v=-n; echo "$v"` prints nothing in both shells, the
 rewrite prints `-n`.
@@ -63,8 +80,19 @@ status line would be noise.
 ## Family
 
 The rule family `echo` adds one line to `families.js`, which feeds the session
-summary (116 words, under the test's 120) and the pi fallback in
-`docs/distribution-parity.md`.
+summary (118 words, under the test's 120) and the pi fallback in
+`docs/distribution-parity.md`. It names the substitution as well as a pipe or
+redirection: `x=$(echo "$v")` is rewritten too.
+
+The plugin description had to shrink to stay under the 500-character limit
+with the new clause: "Catches commands zsh runs differently from bash" became
+"Catches what zsh runs unlike bash", and a few phrases were cut the same way.
+
+`assignmentContexts` in `hooks/testing.js` placed an assignment after
+`x=$(echo $(date))`, which the new rule rewrites; the fixture now uses
+`x=$(basename $(pwd))`, the same nesting without an `echo`, so the other rules'
+assignment cases keep a single verdict. The echo rule's own cases in those
+contexts are explicit (`assignmentContexts` over `x=$(echo "$v")`).
 
 ## Replay
 
@@ -86,7 +114,6 @@ group. Typical forms: `print -r -- "$out" | grep -q …` in a polling loop,
 ## Consequences
 
 - The check reads the command line only: an `echo` in a function body is judged
-  by the body (`f() { echo "$v"; }; x=$(f)` is left alone), as in ADR-0035, and
-  an `echo` inside `[[ … ]]`, which the masked view blanks, is not seen.
+  by the body (`f() { echo "$v"; }; x=$(f)` is left alone), as in ADR-0035.
 - `echo` in a script the command runs (`zsh s.sh`, `bash -c '…'`) and other
   builtins that differ (`read` without `-r`) are out of scope.

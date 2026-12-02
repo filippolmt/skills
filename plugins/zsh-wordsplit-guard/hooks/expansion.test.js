@@ -251,6 +251,19 @@ rewrites('if true; then echo "$v"; fi > f', 'if true; then print -r -- "$v"; fi 
 rewrites("echo 'a\\nb' | cat", "print -r -- 'a\\nb' | cat");
 rewrites('echo a\\\\nb | cat', 'print -r -- a\\\\nb | cat');   // `\\` reaches echo as `\`
 rewrites('echo -n "$v" | cat', 'print -rn -- "$v" | cat');
+// `--` keeps a value starting with `-` as data (ADR-0052).
+rewrites('v=-n; echo "$v" | cat', 'v=-n; print -r -- "$v" | cat');
+// Inside `[[ … ]]` and `(( … ))`, which the other rules' view blanks, a
+// substitution is a shell of its own.
+rewrites('[[ $(echo "$v" | tr a b) == x ]]', '[[ $(print -r -- "$v" | tr a b) == x ]]');
+rewrites('(( $(echo "$v" | wc -c) > 1 ))', '(( $(print -r -- "$v" | wc -c) > 1 ))');
+allowed('[[ echo == "$v" ]] > f');
+// Wherever an assignment stands, its substitution's `echo` feeds the value.
+assignmentContexts((c) => rewrites(c, c.replace('echo', 'print -r --')), 'x=$(echo "$v")');
+rewrites('case $(echo "$v") in x) true ;; esac', 'case $(print -r -- "$v") in x) true ;; esac');
+allowed('case echo in "$v") true ;; esac | cat');  // a `case` word, not a command
+rewrites('echo done "$v" | cat', 'print -r -- done "$v" | cat'); // a keyword as an argument
+rewrites('if echo "$v" | grep -q x; then true; fi', 'if print -r -- "$v" | grep -q x; then true; fi');
 rewrites('echo ${v} | cat', 'print -r -- ${v} | cat');
 rewrites('builtin echo "$v" | cat', 'builtin print -r -- "$v" | cat');
 rewrites('X=1 echo "$v" | cat', 'X=1 print -r -- "$v" | cat');
@@ -266,7 +279,11 @@ allowed('echo "$v" || exit 1');
 allowed('echo "$v"; x | y');
 allowed('f() { echo "$v"; }; x=$(f)');      // a function body is judged on its own
 for (const flags of ['-e', '-E', '-ne', '-en', '-x', '-', '--', '"-n"']) allowed('echo ' + flags + ' "$v" | cat');
+// bash reads every leading `-[neE]+` word as flags (`-n -e` interprets escapes),
+// and zsh ends its flags at `-`: after `-n`, any `-…` word is left alone.
+for (const flags of ['-n -e', '-n -E', '-n -n', '-n "-e"', '-n -', '-n --', '-n -x']) allowed('echo ' + flags + ' "$v" | cat');
 allowed('echo hello | cat');
+allowed("echo '$v' | cat");               // no backslash reaches echo: same bytes
 allowed('echo a\\ b \\$x "\\$y" | cat');      // escapes the shell removes
 allowed('echo hi > "$f"');                   // a redirection target is no argument
 allowed('echo hi > ${f} 2>$(mktemp)');

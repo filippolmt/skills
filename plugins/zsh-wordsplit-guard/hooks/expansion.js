@@ -66,6 +66,15 @@ if (!input) process.exit(0);
 const command = input.command;
 
 const blankRun = (m) => m.replace(/[^\n]/g, ' ');
+// `text` with every match of `nested` filled with `filler`, innermost first
+// until none is left, so an outer span can match once its inner ones are gone.
+function blankNested(text, nested, filler = ' ') {
+  for (let prev; prev !== text;) {
+    prev = text;
+    text = text.replace(nested, (m) => m.replace(/[^\n]/g, filler));
+  }
+  return text;
+}
 const { words: masked, patterns } = maskedViews(command);
 // `[[ a == b ]]` and arithmetic (`(( a == b ))`, `$(( … ))`) read `==` as an
 // operator, not a word.
@@ -132,13 +141,9 @@ function isAssignment(at) {
   return before.every((w) => ASSIGNMENT.test(w)) || DECLARATION.test(before[0]);
 }
 const DECLARATION = /^(?:export|typeset|local|declare|readonly|integer|float)$/;
-// The words of its command before `at`, keywords left out.
-function wordsBefore(at) {
-  let head = words.slice(0, at).replace(/`[^`\n]*`/g, blankRun);
-  for (let prev; prev !== head;) {
-    prev = head;
-    head = head.replace(/([$<>=])\(([^()]*)\)/g, (m, sigil, body) => sigil + blankRun('(' + body + ')'));
-  }
+// The words of its command before `at` in `view`, keywords left out.
+function wordsBefore(at, view = words) {
+  const head = blankNested(view.slice(0, at).replace(/`[^`\n]*`/g, blankRun), /(?<=[$<>=])\([^()]*\)/g);
   return head.split(/[;&|()\n]/).pop().trim().split(/\s+/)
     .filter((w) => w && !/^(?:\{|!|then|do|else|time|while|until|if|elif)$/.test(w));
 }
@@ -168,30 +173,41 @@ function reachesEcho(from, end, counts) {
 // position (`builtin echo` too; `command echo` runs the external one, which
 // reads no escapes), its stdout reaches a consumer (ADR-0035), an argument
 // holds `$`, or a `\` that reaches `echo`, and its only flag, if any, is `-n`.
+//
+// It reads `masked`, not `words`: a substitution inside `[[ … ]]` or `(( … ))`
+// is a command of its own, and its `echo` feeds a consumer like any other.
 function echoEdit(at) {
-  const before = wordsBefore(at);
-  const own = before.slice(before.findLastIndex((w) => w.includes('`')) + 1)
+  const before = wordsBefore(at, masked);
+  const prefixes = before.slice(before.findLastIndex((w) => w.includes('`')) + 1)
     .filter((w) => w !== 'builtin' && !ASSIGNMENT.test(w));
-  if (own.length) return null;
+  if (prefixes.length) return null;
   const from = at + 'echo'.length;
   // The command's own text: nested substitutions and parameters blanked, up to
   // its end. A backtick closes the one the `echo` stands in, if any.
-  const inBacktick = (words.slice(0, at).match(/`/g) || []).length % 2 === 1;
+  const inBacktick = (masked.slice(0, at).match(/`/g) || []).length % 2 === 1;
   const nested = new RegExp('\\$\\{[^{}]*\\}|\\([^()]*\\)' + (inBacktick ? '' : '|`[^`]*`'), 'g');
-  let rest = words.slice(from);
-  for (let prev; prev !== rest;) { prev = rest; rest = rest.replace(nested, (m) => m.replace(/[^\n]/g, '_')); }
+  const rest = blankNested(masked.slice(from), nested, '_');
   const stop = rest.search(/[;|\n)}`]|(?<![<>])&(?!>)/);
   const end = from + (stop === -1 ? rest.length : stop);
-  const view = words.slice(0, from) + rest;
-  if (!stdoutConsumed(view, at, from)) return null;
+  const flatView = masked.slice(0, from) + rest;
+  if (!stdoutConsumed(flatView, at, from)) return null;
   // Redirection targets are not arguments.
-  const args = view.slice(from, end).replace(/(?:\d*[<>]+[&|]?|&>>?)\s*\S*/g, blankRun);
+  const args = flatView.slice(from, end).replace(/(?:\d*[<>]+[&|]?|&>>?)\s*\S*/g, blankRun);
   if (!reachesEcho(from, end, (i) => args[i - from] !== ' ')) return null;
-  const first = /^\s+(\S+)/.exec(words.slice(from, end));
-  const word = first ? command.substr(from + first.index + first[0].length - first[1].length, first[1].length) : '';
-  if (!/^-/.test(word.replace(/['"\\]/g, ''))) return { start: at, length: 4, from: 'echo', to: 'print -r --' };
-  if (word !== '-n' || first[1] !== '-n') return null;
-  const length = first.index + first[0].length + 4;
+  // The argument after `offset`: as written, as masked, and the offset past it.
+  const argAt = (offset) => {
+    const m = /^\s+(\S+)/.exec(masked.slice(from + offset, end));
+    if (!m) return { text: '', masked: '', next: offset };
+    const next = offset + m.index + m[0].length;
+    return { text: command.substr(from + next - m[1].length, m[1].length), masked: m[1], next: next };
+  };
+  const isFlag = (arg) => /^-/.test(arg.text.replace(/['"\\]/g, ''));
+  const first = argAt(0);
+  if (!isFlag(first)) return { start: at, length: 4, from: 'echo', to: 'print -r --' };
+  // bash takes every leading `-[neE]+` word as flags, and zsh stops at `-`:
+  // after `-n`, any `-…` word is left alone.
+  if (first.text !== '-n' || first.masked !== '-n' || isFlag(argAt(first.next))) return null;
+  const length = first.next + 4;
   return { start: at, length: length, from: command.substr(at, length), to: 'print -rn --' };
 }
 
@@ -525,7 +541,7 @@ const RULES = [
     family: 'echo',
     // zsh's `echo` reads backslash escapes, bash's does not: `echo "$json" | jq`
     // hands jq raw control characters (ADR-0052).
-    view: words,
+    view: masked,
     regex: /(?<=^|[\s;&|(`{])echo(?=[\s;&|)<>`}]|$)/g,
     reason(m) {
       m.edit = echoEdit(m.index);
@@ -569,11 +585,11 @@ if (reasons.length) {
     rewritten = rewritten.slice(0, e.start) + e.to + rewritten.slice(e.start + e.length);
   }
   const echo = editFamilies.has('echo');
-  const expands = [...editFamilies].some((f) => f !== 'echo');
+  const why = [editFamilies.size > +echo && 'which would otherwise expand them',
+    echo && 'whose `echo` reads backslash escapes'].filter(Boolean).join(' and ');
   rewrite(input.toolInput, rewritten, 'zsh-wordsplit-guard rewrote ' +
     edits.reverse().map((e) => '`' + e.from + '` as `' + e.to + '`').join(', ') +
-    ': the Bash tool runs zsh, ' + (expands ? 'which would otherwise expand them' : '') +
-    (expands && echo ? ' and ' : '') + (echo ? 'whose `echo` reads backslash escapes' : '') +
-    '. The command ran ' + (echo ? 'rewritten' : 'with that quoting') + '; write it yourself next time.',
+    ': the Bash tool runs zsh, ' + why + '. The command ran ' +
+    (echo ? 'rewritten' : 'with that quoting') + '; write it yourself next time.',
     [...editFamilies]);
 }
