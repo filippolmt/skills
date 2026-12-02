@@ -124,7 +124,14 @@ consumer, a single-quoted `printf` format holding `\n`); the other 569 hand
 backslash. A sample of every eleventh rewrite showed no misread: each is a
 builtin `echo` whose stdout goes to a pipe, file, substitution or redirected
 group. Typical forms: `print -r -- "$out" | grep -q …` in a polling loop,
-`h=$(print -r -- "$h" | jq -r .id)`, `print -r -- "exit=$?" >> log`.
+`h=$(print -r -- "$h" | jq -r .id)`.
+
+After the second review, the same replay against the first cut
+(`--base feat/echo-print-raw`, 12,135 commands): 74 calls went from a rewrite
+back to allowed, each an `echo` whose only `$` yield a number (`"exit=$?" >>
+log` in most), and 2 kept a rewrite with one such `echo` fewer. None was newly
+rewritten or denied. `command.js` replayed with `--filter '='` against `main`
+and the first cut (27,776 commands) changed no verdict.
 
 ## Consequences
 
