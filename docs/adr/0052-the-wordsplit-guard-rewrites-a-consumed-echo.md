@@ -41,12 +41,15 @@ an unquoted `echo` argument, so the quoted form passed.
   holds no backslash: `$((…))`, `$#` (and `$#name`), `$?`, `$$`, `$!`. Any
   other `$`, `$(…)` and `${…}` included, does.
 - Its first argument is no flag, or exactly an unquoted `-n` followed by no
-  other `-…` word. `-e`, `-E`, a cluster (`-ne`), any other `-…` word, `-` and
-  `--` are left alone: the hook never guesses a meaning it cannot keep. bash
-  reads every leading `-[neE]+` word as flags, so `echo -n -e "$v"` interprets
-  escapes there too, and zsh ends its flags at a sole `-`. The first cut
-  rewrote `echo -n -e "$v" | cat` into `print -rn -- -e "$v" | cat`, printing
-  `-e` and the value raw; review caught it.
+  other `-…` word. `--` counts as no flag: both shells print it as data, so
+  `echo -- "$v"` becomes `print -r -- -- "$v"` (bash prints `-- ` and the raw
+  value; zsh's `echo` prints `--` and interprets the value). `-e`, `-E`, a
+  cluster (`-ne`), any other `-…` word and `-` are left alone: the hook never
+  guesses a meaning it cannot keep. bash reads every leading `-[neE]+` word as
+  flags, so `echo -n -e "$v"` interprets escapes there too, and zsh ends its
+  flags at a sole `-`. The first cut rewrote `echo -n -e "$v" | cat` into
+  `print -rn -- -e "$v" | cat`, printing `-e` and the value raw; review caught
+  it.
 
 ADR-0025's condition, that the hook rewrites only plain literal text, applies
 to the text it edits: the word `echo` (and a sole `-n`), which is always

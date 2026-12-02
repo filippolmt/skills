@@ -218,7 +218,8 @@ function echoEdit(at) {
     const next = offset + m.index + m[0].length;
     return { text: command.substr(from + next - m[1].length, m[1].length), masked: m[1], next: next };
   };
-  const isFlag = (arg) => /^-/.test(arg.text.replace(/['"\\]/g, ''));
+  // Both shells print a leading `--` as data, so it stays an argument.
+  const isFlag = (arg) => /^-(?!-$)/.test(arg.text.replace(/['"\\]/g, ''));
   const first = argAt(0);
   if (!isFlag(first)) return { start: at, length: 4, from: 'echo', to: 'print -r --' };
   // bash takes every leading `-[neE]+` word as flags, and zsh stops at `-`:

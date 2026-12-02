@@ -289,6 +289,8 @@ const CASES = [
   { hook: 'expansion', allowed: true, setup: 'v=\'a\\nb\'',
     bash: 'echo -e "$v" | od -c; echo -ne "$v" | od -c; echo -n -e "$v" | od -c' },
   { hook: 'expansion', applied: true, setup: 'out=\'a\\nb\'', bash: 'echo -n "$out" | od -c' },
+  { hook: 'expansion', applied: true, setup: 'v=\'a\\nb\'',
+    bash: 'echo -- "$v" | od -c; echo "--" -n "$v" | od -c; echo -n -- "$v" | od -c' },
   // A substitution inside `[[ … ]]` or an assignment, and a keyword as an argument.
   { hook: 'expansion', applied: true, setup: 'v=\'a\\nb\'',
     bash: '[[ $(echo "$v" | wc -c) -eq 5 ]] && echo five || echo other; x=$(echo "$v"); export y=$(echo "$v"); printf "%s|%s" "$x" "$y" | od -c' },

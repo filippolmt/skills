@@ -289,10 +289,14 @@ allowed('echo "$v" 2>err');
 allowed('echo "$v" || exit 1');
 allowed('echo "$v"; x | y');
 allowed('f() { echo "$v"; }; x=$(f)');      // a function body is judged on its own
-for (const flags of ['-e', '-E', '-ne', '-en', '-x', '-', '--', '"-n"']) allowed('echo ' + flags + ' "$v" | cat');
+for (const flags of ['-e', '-E', '-ne', '-en', '-x', '-', '"-n"']) allowed('echo ' + flags + ' "$v" | cat');
+// Both shells print a leading `--` as data: it stays an argument.
+rewrites('echo -- "$v" | cat', 'print -r -- -- "$v" | cat');
+rewrites('echo "--" -n "$v" | cat', 'print -r -- "--" -n "$v" | cat');
+rewrites('echo -n -- "$v" | cat', 'print -rn -- -- "$v" | cat');
 // bash reads every leading `-[neE]+` word as flags (`-n -e` interprets escapes),
 // and zsh ends its flags at `-`: after `-n`, any `-…` word is left alone.
-for (const flags of ['-n -e', '-n -E', '-n -n', '-n "-e"', '-n -', '-n --', '-n -x']) allowed('echo ' + flags + ' "$v" | cat');
+for (const flags of ['-n -e', '-n -E', '-n -n', '-n "-e"', '-n -', '-n -x']) allowed('echo ' + flags + ' "$v" | cat');
 allowed('echo hello | cat');
 // A number never holds a backslash: arithmetic and `$#`, `$?`, `$$`, `$!`.
 allowed('echo "exit=$?" >> log');
