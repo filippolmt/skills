@@ -12,6 +12,7 @@ const FAMILIES = {
   pattern: '`(…)` in `${v/pattern/…}` is a glob group: escape the parentheses.',
   bashonly: 'Write `${(P)name}` and `${(qq)v}` for bash\'s `${!name}` and `${v@Q}`.',
   special: '`path` is tied to `PATH`, `status` is read-only: name variables otherwise.',
+  echo: '`echo` reads backslash escapes: piped or redirected, write `print -r --`.',
 };
 
 // Families whose rules expand nothing: a deny made only of them says zsh

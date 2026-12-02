@@ -39,6 +39,11 @@
 //      `command not found`, or the read-only `status`, with bash habits:
 //      `while read id path br`, `for path in …`, `local status=1`.
 //
+// And one builtin that reads its arguments differently:
+//
+//   7. `echo` interprets backslash escapes, bash's does not: `echo "$json" | jq`
+//      hands jq raw control characters. A consumed `echo` becomes `print -r --`.
+//
 // Rules 1 and 2 rewrite instead of denying when the word is plain literal text,
 // so the call runs with no round trip: the rewrite gives bash's reading of it
 // whenever bash's own glob matches no file. A word holding an expansion, a
@@ -50,9 +55,10 @@
 // docs/adr/0025-the-wordsplit-guard-rewrites-literal-words.md; the URL query:
 // docs/adr/0037-the-wordsplit-guard-rewrites-a-url-query-string.md; the clobber:
 // docs/adr/0042-the-wordsplit-guard-flags-a-special-parameter-clobber.md; the
-// unmatched path glob: docs/adr/0043-the-wordsplit-guard-escapes-a-path-glob-that-matches-nothing.md.
+// unmatched path glob: docs/adr/0043-the-wordsplit-guard-escapes-a-path-glob-that-matches-nothing.md;
+// the consumed echo: docs/adr/0052-the-wordsplit-guard-rewrites-a-consumed-echo.md.
 const { spawnSync } = require('child_process');
-const { readBashInput, deny, rewrite, maskedViews, maskNonSplitting } = require('./scan');
+const { readBashInput, deny, rewrite, maskedViews, maskNonSplitting, stdoutConsumed } = require('./scan');
 const { FAMILIES, EXPAND_NOTHING } = require('./families');
 
 const input = readBashInput();
@@ -135,6 +141,58 @@ function wordsBefore(at) {
   }
   return head.split(/[;&|()\n]/).pop().trim().split(/\s+/)
     .filter((w) => w && !/^(?:\{|!|then|do|else|time|while|until|if|elif)$/.test(w));
+}
+
+// Whether the text `from`..`end` hands `echo` a `$` expansion or a backslash
+// that survives quote removal: `\=` or `a\ b` unquoted, and `\$` in double
+// quotes, reach it as plain text, the same in both shells. `counts(i)` skips
+// redirection targets.
+function reachesEcho(from, end, counts) {
+  let quote = '';
+  for (let i = from; i < end; i++) {
+    const ch = command[i];
+    if (quote === "'") { if (ch === "'") quote = ''; else if (ch === '\\' && counts(i)) return true; continue; }
+    if (ch === '$' && counts(i)) return true;
+    if (ch === '\\') {
+      const next = command[i + 1];
+      if (counts(i) && (next === '\\' || (quote === '"' && !/[$`"\n]/.test(next)))) return true;
+      i++;
+    } else if (ch === '"') quote = quote ? '' : '"';
+    else if (ch === "'" && !quote) quote = "'";
+  }
+  return false;
+}
+
+// The `echo` at `at` as `print -r --`, or null unless zsh's `echo` would hand
+// a consumer other bytes than bash's (ADR-0052): it is the builtin in command
+// position (`builtin echo` too; `command echo` runs the external one, which
+// reads no escapes), its stdout reaches a consumer (ADR-0035), an argument
+// holds `$`, or a `\` that reaches `echo`, and its only flag, if any, is `-n`.
+function echoEdit(at) {
+  const before = wordsBefore(at);
+  const own = before.slice(before.findLastIndex((w) => w.includes('`')) + 1)
+    .filter((w) => w !== 'builtin' && !ASSIGNMENT.test(w));
+  if (own.length) return null;
+  const from = at + 'echo'.length;
+  // The command's own text: nested substitutions and parameters blanked, up to
+  // its end. A backtick closes the one the `echo` stands in, if any.
+  const inBacktick = (words.slice(0, at).match(/`/g) || []).length % 2 === 1;
+  const nested = new RegExp('\\$\\{[^{}]*\\}|\\([^()]*\\)' + (inBacktick ? '' : '|`[^`]*`'), 'g');
+  let rest = words.slice(from);
+  for (let prev; prev !== rest;) { prev = rest; rest = rest.replace(nested, (m) => m.replace(/[^\n]/g, '_')); }
+  const stop = rest.search(/[;|\n)}`]|(?<![<>])&(?!>)/);
+  const end = from + (stop === -1 ? rest.length : stop);
+  const view = words.slice(0, from) + rest;
+  if (!stdoutConsumed(view, at, from)) return null;
+  // Redirection targets are not arguments.
+  const args = view.slice(from, end).replace(/(?:\d*[<>]+[&|]?|&>>?)\s*\S*/g, blankRun);
+  if (!reachesEcho(from, end, (i) => args[i - from] !== ' ')) return null;
+  const first = /^\s+(\S+)/.exec(words.slice(from, end));
+  const word = first ? command.substr(from + first.index + first[0].length - first[1].length, first[1].length) : '';
+  if (!/^-/.test(word.replace(/['"\\]/g, ''))) return { start: at, length: 4, from: 'echo', to: 'print -r --' };
+  if (word !== '-n' || first[1] !== '-n') return null;
+  const length = first.index + first[0].length + 4;
+  return { start: at, length: length, from: command.substr(at, length), to: 'print -rn --' };
 }
 
 // What a parameter pattern holds, from `from` up to the `/` that starts the
@@ -463,6 +521,18 @@ const RULES = [
         : trap + 'zsh has no flag for it: do it in python or sed.';
     },
   },
+  {
+    family: 'echo',
+    // zsh's `echo` reads backslash escapes, bash's does not: `echo "$json" | jq`
+    // hands jq raw control characters (ADR-0052).
+    view: words,
+    regex: /(?<=^|[\s;&|(`{])echo(?=[\s;&|)<>`}]|$)/g,
+    reason(m) {
+      m.edit = echoEdit(m.index);
+      return m.edit && 'echo';
+    },
+    rewrite: (m) => m.edit,
+  },
 ];
 
 // A rule without a known family would ship without its session-summary line,
@@ -498,8 +568,12 @@ if (reasons.length) {
   for (const e of edits.sort((a, b) => b.start - a.start)) {
     rewritten = rewritten.slice(0, e.start) + e.to + rewritten.slice(e.start + e.length);
   }
+  const echo = editFamilies.has('echo');
+  const expands = [...editFamilies].some((f) => f !== 'echo');
   rewrite(input.toolInput, rewritten, 'zsh-wordsplit-guard rewrote ' +
     edits.reverse().map((e) => '`' + e.from + '` as `' + e.to + '`').join(', ') +
-    ': the Bash tool runs zsh, which would otherwise expand them. The command ' +
-    'ran with that quoting; write it yourself next time.', [...editFamilies]);
+    ': the Bash tool runs zsh, ' + (expands ? 'which would otherwise expand them' : '') +
+    (expands && echo ? ' and ' : '') + (echo ? 'whose `echo` reads backslash escapes' : '') +
+    '. The command ran ' + (echo ? 'rewritten' : 'with that quoting') + '; write it yourself next time.',
+    [...editFamilies]);
 }

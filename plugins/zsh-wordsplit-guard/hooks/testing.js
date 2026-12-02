@@ -64,7 +64,7 @@ function harness(scriptName, { cwd = path.join(__dirname, 'no-such-dir') } = {})
       'X=1 ' + assignment + ' cmd',
       'a[1]=x ' + assignment + ' cmd',
       'x=$(date) ' + assignment + ' cmd',
-      'x=$(echo $(date)) ' + assignment + ' cmd',
+      'x=$(basename $(pwd)) ' + assignment + ' cmd',
       'x=`date` ' + assignment + ' cmd',
       'case y in y ) ' + assignment + ' ;; esac',
       'if true; then ' + assignment + '; fi',

@@ -252,6 +252,22 @@ const CASES = [
   // `~-/*.zz` has no case here: the hook leaves it alone because it cannot see
   // the call's directory stack, and zsh still aborts where bash prints the word.
   // A `--include=*.zz` word is the flag-value rule's, whose cases are above.
+  // --- echo reads backslash escapes (expansion.js) ---
+  { hook: 'expansion', applied: true, setup: 'out=\'[{"t":"a\\nb","p":"C:\\\\x"}]\'',
+    bash: 'echo "$out" | od -c' },
+  { hook: 'expansion', applied: true, setup: 'out=\'a\\nb\\\\c\'',
+    bash: 'echo "$out" > f.out; echo "$out" >> f.out; od -c f.out; rm f.out' },
+  { hook: 'expansion', applied: true, setup: 'out=\'a\\tb\'',
+    bash: 'x=$(echo "$out"); y=`echo "$out"`; printf "%s|%s" "$x" "$y" | od -c' },
+  { hook: 'expansion', applied: true, setup: 'a=\'x\\ty\'; b=\'1\\\\2\'',
+    bash: '{ echo "$a"; echo "$b"; } | od -c; for x in "$a" "$b"; do echo "$x"; done | od -c' },
+  { hook: 'expansion', applied: true, bash: "echo 'a\\nb' |& od -c; cat <(echo 'c\\td') | od -c" },
+  { hook: 'expansion', applied: true, setup: 'out=\'a\\nb\'', bash: 'echo -n "$out" | od -c' },
+  // bash's `echo` takes `-n` from a value as its flag, so the value here is not one.
+  { hook: 'expansion', applied: true, setup: 'v=\'-x\\n1\'', bash: 'echo "$v" | od -c' },
+  { hook: 'expansion', applied: true, setup: 'a=\'1\\n2\'; b=\'3\\c4\'',
+    bash: 'echo "$a" | od -c; echo "$b" > f.out; od -c f.out; rm f.out' },
+  { hook: 'expansion', applied: true, setup: 'out=\'a\\nb\'', bash: 'echo "$out" --x=*.md | od -c' },
   // --- special parameter clobber (expansion.js) ---
   { hook: 'expansion', named: '`file_path`',
     bash: 'while read pid path br; do echo "$path"; ls >/dev/null && echo ok; done <<< "1 x b"',
