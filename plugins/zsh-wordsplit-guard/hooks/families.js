@@ -19,6 +19,11 @@ const FAMILIES = {
 // "reads" the command differently, not "expands" it.
 const EXPAND_NOTHING = new Set(['special']);
 
+// Why a rewrite of a family that quotes nothing ran, as a clause of the
+// rewrite's message ("the Bash tool runs zsh, …"). A family left out quotes a
+// word zsh would otherwise expand.
+const REWRITE_WHY = { echo: 'whose `echo` reads backslash escapes' };
+
 const summary = () => 'The Bash tool runs zsh; zsh-wordsplit-guard rewrites or denies ' +
   'these bash habits:\n' +
   Object.values(FAMILIES).map((line) => '- ' + line).join('\n');
@@ -27,4 +32,4 @@ const summary = () => 'The Bash tool runs zsh; zsh-wordsplit-guard rewrites or d
 // guard cannot run (scripts/distribution-meta.json: fallbackFrom).
 const fallback = Object.values(FAMILIES).join(' ');
 
-module.exports = { FAMILIES, EXPAND_NOTHING, summary, fallback };
+module.exports = { FAMILIES, EXPAND_NOTHING, REWRITE_WHY, summary, fallback };
