@@ -94,8 +94,10 @@ status line would be noise.
 
 The rule family `echo` adds one line to `families.js`, which feeds the session
 summary (118 words, under the test's 120) and the pi fallback in
-`docs/distribution-parity.md`. It names the substitution as well as a pipe or
-redirection: `x=$(echo "$v")` is rewritten too.
+`docs/distribution-parity.md`. That fills the room ADR-0044 left for one more
+family: the next one needs the limit raised or the lines shortened. The line
+names the substitution as well as a pipe or redirection: `x=$(echo "$v")` is
+rewritten too.
 
 The plugin description had to shrink to stay under the 500-character limit
 with the new clause: "Catches commands zsh runs differently from bash" became
