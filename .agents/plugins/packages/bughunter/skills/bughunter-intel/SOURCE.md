@@ -1,5 +1,5 @@
 # Source
 
-- **Source**: https://github.com/elementalsouls/Claude-BugHunter/tree/325f9027737c4bffe98e31ab791424fb4b0e47ac/commands/intel.md
+- **Source**: https://github.com/elementalsouls/Claude-BugHunter/tree/669430057aa9c3c9715242bf611b8c9df4a05364/commands/intel.md
 - **Catalog entry**: `bughunter`
 - **Transformation**: Converted command to a deterministic namespaced Agent Skill; relative links repointed at sibling skills or the upstream file.
