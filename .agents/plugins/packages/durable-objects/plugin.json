@@ -1,6 +1,6 @@
 {
   "name": "durable-objects",
-  "version": "0.0.0+catalog.ff191de7d903.4a3778078375",
+  "version": "0.0.0+catalog.47dfc2ce969b.e490bf86d174",
   "description": "Build, debug, or review Cloudflare Durable Objects code for persistent state and coordination.",
   "author": {
     "name": "Cloudflare",

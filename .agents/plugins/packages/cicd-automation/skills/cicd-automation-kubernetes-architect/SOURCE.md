@@ -1,5 +1,5 @@
 # Source
 
-- **Source**: https://github.com/wshobson/agents/tree/c96b5f6552dba32e4492307493ee613581430715/agents/kubernetes-architect.md
+- **Source**: https://github.com/wshobson/agents/tree/e66c24f24d475dff3d34cc3042038b4003ced44e/agents/kubernetes-architect.md
 - **Catalog entry**: `cicd-automation`
 - **Transformation**: Converted agent to a deterministic namespaced Agent Skill; relative links repointed at sibling skills or the upstream file.

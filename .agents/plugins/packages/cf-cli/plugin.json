@@ -1,6 +1,6 @@
 {
   "name": "cf-cli",
-  "version": "0.0.0+catalog.ff191de7d903.653731dff072",
+  "version": "0.0.0+catalog.47dfc2ce969b.a1765aea4618",
   "description": "Cloudflare's official cf CLI (beta) for the public Cloudflare API and Workers projects.",
   "author": {
     "name": "Cloudflare",

@@ -1,6 +1,6 @@
 {
   "name": "basin",
-  "version": "0.0.0+catalog.ff191de7d903.96b13aebc7a4",
+  "version": "0.0.0+catalog.47dfc2ce969b.0da9136fbb06",
   "description": "Build and troubleshoot Cloudflare Basin analytics workflows with Basin Pipelines, Basin Catalog, and Basin SQL.",
   "author": {
     "name": "Cloudflare",
