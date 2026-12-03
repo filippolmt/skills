@@ -1,6 +1,6 @@
 {
   "name": "frameworks-on-cloudflare",
-  "version": "0.0.0+catalog.ff191de7d903.ac249653749f",
+  "version": "0.0.0+catalog.47dfc2ce969b.9d005dcb6a07",
   "description": "Build, migrate, and deploy web-framework applications (Astro, SvelteKit, React Router, TanStack Start, Nuxt, Hono, SPAs) on Cloudflare Workers.",
   "author": {
     "name": "Cloudflare",

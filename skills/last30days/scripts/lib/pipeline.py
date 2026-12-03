@@ -85,6 +85,7 @@ from . import (
     snippet,
     stocktwits,
     techmeme,
+    news_rss,
     telegram,
     threads,
     tiktok,
@@ -709,7 +710,8 @@ def _resolve_depth_settings(depth: str, config: dict[str, Any]) -> dict[str, int
     """Depth profile with optional CLI cap overrides applied (issue #716).
 
     Returns a copy so the module-level DEPTH_SETTINGS is never mutated. Overrides
-    are set directly (not max()) so callers can also lower a cap. `--max-results`
+    are applied as given (not max()'d against the default) so callers can also
+    lower a cap; negative values are floored at 0. `--max-results`
     raises the final ranked pool (pool_limit/rerank_limit); `--max-per-source`
     raises the per-stream truncation applied before pooling, Digg's included. The per-source fetch
     cap (`--max-source-fetches`) is applied separately at the fetch site.
@@ -717,14 +719,19 @@ def _resolve_depth_settings(depth: str, config: dict[str, Any]) -> dict[str, int
     settings = dict(DEPTH_SETTINGS[depth])
     # `is not None` (not truthiness) so an explicit 0 is honored as a real lower
     # bound rather than ignored as "unset" — matches how main() stashes these.
+    # The caps are used directly as slice bounds, where a negative value keeps
+    # every item except the last |cap| instead of capping the stream, so floor
+    # them at 0 (the documented lower bound, as `_source_fetch_cap` does).
     max_per_source = config.get("_max_per_source")
     if max_per_source is not None:
-        settings["per_stream_limit"] = int(max_per_source)
-        settings["digg_stream_limit"] = int(max_per_source)
+        per_stream_limit = max(0, int(max_per_source))
+        settings["per_stream_limit"] = per_stream_limit
+        settings["digg_stream_limit"] = per_stream_limit
     max_results = config.get("_max_results")
     if max_results is not None:
-        settings["pool_limit"] = int(max_results)
-        settings["rerank_limit"] = int(max_results)
+        pool_limit = max(0, int(max_results))
+        settings["pool_limit"] = pool_limit
+        settings["rerank_limit"] = pool_limit
     return settings
 
 # Per-handle result caps for the X handle-search lanes. The FROM lane (the
@@ -762,6 +769,7 @@ MOCK_AVAILABLE_SOURCES = [
     "digg",
     "arxiv",
     "techmeme",
+    "news_rss",
     "trustpilot",
     "amazon",
     "meta_ads",
@@ -950,6 +958,10 @@ def available_sources(
     # local sync before each run's first search).
     if which("techmeme-pp-cli"):
         available.append("techmeme")
+    # News RSS is default-on when its Printing Press CLI is installed (free,
+    # keyless Google News + Bing News RSS + optional synced OPML feeds).
+    if which("news-rss-pp-cli"):
+        available.append("news_rss")
     if env.is_bluesky_available(config):
         available.append("bluesky")
     if env.is_truthsocial_available(config):
@@ -3375,9 +3387,10 @@ def run(
         else:
             bundle.mark_attempted("github")
             try:
+                project_failures = []
                 project_items = github.search_github_project(
                     github_repos, from_date, to_date,
-                    depth=depth, token=_github_token,
+                    depth=depth, token=_github_token, failure_out=project_failures,
                 )
                 if project_items:
                     normalized = _normalize_score_dedupe(
@@ -3389,12 +3402,20 @@ def run(
                     primary_label = plan.subqueries[0].label if plan.subqueries else "primary"
                     bundle.add_items(primary_label, "github", normalized)
                     _github_enriched_repos = {r.lower() for r in github_repos}
-                else:
+                elif not project_failures:
                     bundle.record_failure(
                         "github",
                         schema.NO_RESULTS,
                         f"Project mode found no activity for {', '.join(github_repos)} in the window",
                     )
+                if project_failures:
+                    failures = sorted(set(project_failures))
+                    state = min(
+                        (http.classify_failure(message=reason) for _, reason in failures),
+                        key=lambda value: health.FAILURE_SPECIFICITY.get(value, 9),
+                    )
+                    detail = " | ".join(f"{repo}: {reason}" for repo, reason in failures)
+                    bundle.record_failure("github", state, detail)
             except Exception as exc:
                 bundle.errors_by_source["github"] = f"Project-mode failed: {exc}"
                 state, attempted = _classify_source_failure(exc)
@@ -7772,6 +7793,7 @@ def _retrieve_stream(*args, **kwargs) -> tuple[list[dict], dict]:
         "digg",
         "arxiv",
         "techmeme",
+        "news_rss",
         "trustpilot",
         "github",
     }
@@ -9216,6 +9238,22 @@ def _retrieve_stream_impl(
             techmeme.parse_techmeme_response(result, query=relevance_topic),
             _result_outcome_artifact(source, result),
         )
+    if source == "news_rss":
+        result = news_rss.search_news_rss(
+            subquery.search_query, from_date, to_date, depth=depth, config=config,
+        )
+        relevance_topic = raw_topic or topic or subquery.search_query
+        items = news_rss.parse_news_rss_response(result, query=relevance_topic)
+        artifact = _result_outcome_artifact(source, result)
+        if not artifact:
+            failure_summary = news_rss.summarize_fetch_failures(result)
+            if failure_summary:
+                if items:
+                    artifact = _outcome_artifact(schema.PARTIAL, failure_summary)
+                else:
+                    state, attempted = _classify_source_failure(SourceRunError(failure_summary))
+                    artifact = _outcome_artifact(state, failure_summary, attempted=attempted)
+        return items, artifact
     if source == "trustpilot":
         # Brand-shape gate keys off the stable research topic, not the narrowed
         # per-subquery search_query, so the company is detected consistently.
@@ -9429,7 +9467,7 @@ def _retrieve_stream_impl(
         comment_deadline = (deadline - 1.0) if deadline is not None else None
         if token and items and not _research_stopped(config):
             items = github.enrich_with_comments(
-                items, depth=depth, deadline=comment_deadline, stopped=stopped_fn
+                items, depth=depth, deadline=comment_deadline, stopped=stopped_fn, to_date=to_date,
             )
         if response.get("stopped_reason"):
             state = schema.PARTIAL if items else health.TIMEOUT
@@ -9570,6 +9608,22 @@ def _mock_stream_results(source: str, subquery: schema.SubQuery) -> tuple[list[d
                 "engagement": {},
                 "relevance": 0.83,
                 "why_relevant": "Mock Techmeme headline",
+            },
+        ],
+        "news_rss": [
+            {
+                "id": f"nr-{slug}-1",
+                "title": f"Mainstream coverage highlights major developments around {subquery.search_query}",
+                "summary": f"Reporting across multiple national outlets examines recent milestones for {subquery.search_query}.",
+                "url": f"https://www.reuters.com/world/{slug}-developments",
+                "publisher": "Reuters",
+                "publisher_domain": "reuters.com",
+                "date": dates.get_date_range(2)[0],
+                "cluster_count": 3,
+                "cluster_outlets": ["Reuters", "Bloomberg", "Associated Press"],
+                "rss_source": "google-news+bing-news",
+                "relevance": 0.86,
+                "why_relevant": "Reuters · 3 outlets · google-news+bing-news",
             },
         ],
         "dripstack": [
