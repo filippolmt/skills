@@ -1,6 +1,6 @@
 {
   "name": "printing-press",
-  "version": "4.36.1+catalog.3cb2a3aa2f6d.7a7aece86144",
+  "version": "4.36.2+catalog.479497c37ea8.7e53d5dd96f8",
   "description": "Generate a ship-ready CLI for an API via a lean research → generate → build → shipcheck loop.",
   "author": {
     "name": "Matt Van Horn and Trevin Chow",
