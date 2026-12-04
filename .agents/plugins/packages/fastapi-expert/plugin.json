@@ -1,6 +1,6 @@
 {
   "name": "fastapi-expert",
-  "version": "0.5.3+catalog.a8be463010e2.69fc8e006327",
+  "version": "0.5.4+catalog.c2ab1d07c2ff.cb836cb9e137",
   "description": "Use when building high-performance async Python APIs with FastAPI and Pydantic V2.",
   "author": {
     "name": "jeffallan",

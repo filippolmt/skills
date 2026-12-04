@@ -1,6 +1,6 @@
 {
   "name": "nuxt-expert",
-  "version": "0.5.3+catalog.a8be463010e2.35ee44a6c53c",
+  "version": "0.5.4+catalog.c2ab1d07c2ff.bffcb703e03a",
   "description": "Builds, upgrades and reviews Nuxt 4 full-stack applications: SSR-safe data fetching, Nitro server routes, hybrid rendering with route rules, auth, deployment presets and tests.",
   "author": {
     "name": "jeffallan",
