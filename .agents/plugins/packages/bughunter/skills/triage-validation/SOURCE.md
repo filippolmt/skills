@@ -2,7 +2,7 @@
 
 Vendored copy — **do not edit**. Regenerate with `node scripts/gen-skills-tree.js`.
 
-- **Upstream**: https://github.com/elementalsouls/Claude-BugHunter/tree/a147fd0ee990e135f50b0ccd164a5234ea2a79fa/skills/triage-validation
-- **Commit**: `a147fd0ee990e135f50b0ccd164a5234ea2a79fa`
+- **Upstream**: https://github.com/elementalsouls/Claude-BugHunter/tree/de18e3640a613d9241cc590ae5afca0a9d646e91/skills/triage-validation
+- **Commit**: `de18e3640a613d9241cc590ae5afca0a9d646e91`
 - **Licence**: `LICENSE`, `LICENSE-CONTENT`, copied beside this file
 - **Catalog entry**: `bughunter` in `.claude-plugin/marketplace.json`
