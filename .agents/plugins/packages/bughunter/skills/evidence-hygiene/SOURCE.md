@@ -2,7 +2,7 @@
 
 Vendored copy — **do not edit**. Regenerate with `node scripts/gen-skills-tree.js`.
 
-- **Upstream**: https://github.com/elementalsouls/Claude-BugHunter/tree/3174adf992df1b790f3551b8a530888e38609a7b/skills/evidence-hygiene
-- **Commit**: `3174adf992df1b790f3551b8a530888e38609a7b`
+- **Upstream**: https://github.com/elementalsouls/Claude-BugHunter/tree/82f130667e74cbe6cb41430df3c3e3f5fbc75628/skills/evidence-hygiene
+- **Commit**: `82f130667e74cbe6cb41430df3c3e3f5fbc75628`
 - **Licence**: `LICENSE`, `LICENSE-CONTENT`, copied beside this file
 - **Catalog entry**: `bughunter` in `.claude-plugin/marketplace.json`
