@@ -1,5 +1,5 @@
 # Source
 
-- **Source**: https://github.com/cathrynlavery/diagram-design/tree/1bb5245b95b6c61cc66e616e13005cb8ded7ad36/commands/import-mermaid.md
+- **Source**: https://github.com/cathrynlavery/diagram-design/tree/6b8ce869315da52c66f9b396fdaeeb0792281949/commands/import-mermaid.md
 - **Catalog entry**: `diagram-design`
 - **Transformation**: Converted command to a deterministic namespaced Agent Skill; relative links repointed at sibling skills or the upstream file.
