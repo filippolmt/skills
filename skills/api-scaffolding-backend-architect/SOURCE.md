@@ -1,5 +1,5 @@
 # Source
 
-- **Source**: https://github.com/wshobson/agents/tree/e66c24f24d475dff3d34cc3042038b4003ced44e/agents/backend-architect.md
+- **Source**: https://github.com/wshobson/agents/tree/31c8c6b062bfdd68486c5af0792d050ea0157213/agents/backend-architect.md
 - **Catalog entry**: `api-scaffolding`
 - **Transformation**: Converted agent to a deterministic namespaced Agent Skill; relative links repointed at sibling skills or the upstream file.
