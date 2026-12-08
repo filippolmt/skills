@@ -965,7 +965,7 @@
         "url": "https://github.com/cloudflare/skills",
         "path": "skills/agents-sdk",
         "ref": "main",
-        "sha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+        "sha": "a1a43d22585ad23bc4e51dc45dd70be030315939"
       },
       "description": "Build, debug, or review AI agents on Cloudflare Workers with the Agents SDK (the agents package).",
       "author": {
@@ -980,7 +980,7 @@
         "url": "https://github.com/cloudflare/skills",
         "path": "skills/cloudflare-email-service",
         "ref": "main",
-        "sha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+        "sha": "a1a43d22585ad23bc4e51dc45dd70be030315939"
       },
       "description": "Send and receive transactional emails with Cloudflare Email Service (Email Sending + Email Routing).",
       "author": {
@@ -995,7 +995,7 @@
         "url": "https://github.com/cloudflare/skills",
         "path": "skills/cloudflare-one-migrations",
         "ref": "main",
-        "sha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+        "sha": "a1a43d22585ad23bc4e51dc45dd70be030315939"
       },
       "description": "Assess and plan migrations from existing VPN, SWG, or SASE platforms to Cloudflare One — policy mapping, parity gaps, and rollout.",
       "author": {
@@ -1010,7 +1010,7 @@
         "url": "https://github.com/cloudflare/skills",
         "path": "skills/cloudflare-one",
         "ref": "main",
-        "sha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+        "sha": "a1a43d22585ad23bc4e51dc45dd70be030315939"
       },
       "description": "Guides Cloudflare One Zero Trust and SASE work across Access, Gateway, WARP, Tunnel, WAN, DLP, CASB, device posture, and identity.",
       "author": {
@@ -1025,7 +1025,7 @@
         "url": "https://github.com/cloudflare/skills",
         "path": "skills/cloudflare",
         "ref": "main",
-        "sha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+        "sha": "a1a43d22585ad23bc4e51dc45dd70be030315939"
       },
       "description": "Discover and choose Cloudflare products for apps, APIs, AI agents, storage, networking, and security, then find the relevant skill or documentation; also triages Cloudflare error pages (52x, 1xxx, 403) between Cloudflare configuration and the origin.",
       "author": {
@@ -1040,7 +1040,7 @@
         "url": "https://github.com/cloudflare/skills",
         "path": "skills/durable-objects",
         "ref": "main",
-        "sha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+        "sha": "a1a43d22585ad23bc4e51dc45dd70be030315939"
       },
       "description": "Build, debug, or review Cloudflare Durable Objects code for persistent state and coordination.",
       "author": {
@@ -1055,7 +1055,7 @@
         "url": "https://github.com/cloudflare/skills",
         "path": "skills/sandbox-migrate-to-next",
         "ref": "main",
-        "sha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+        "sha": "a1a43d22585ad23bc4e51dc45dd70be030315939"
       },
       "description": "Migrate Cloudflare Sandbox apps from stable @cloudflare/sandbox to @cloudflare/sandbox@next (SDK 1.0 preview). Use sandbox-next for apps already on the preview.",
       "author": {
@@ -1070,7 +1070,7 @@
         "url": "https://github.com/cloudflare/skills",
         "path": "skills/sandbox-next",
         "ref": "main",
-        "sha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+        "sha": "a1a43d22585ad23bc4e51dc45dd70be030315939"
       },
       "description": "Build or maintain Cloudflare Sandbox apps on @cloudflare/sandbox@next (SDK 1.0 preview). Use sandbox-migrate-to-next when porting a stable app.",
       "author": {
@@ -1085,7 +1085,7 @@
         "url": "https://github.com/cloudflare/skills",
         "path": "skills/sandbox-stable",
         "ref": "main",
-        "sha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+        "sha": "a1a43d22585ad23bc4e51dc45dd70be030315939"
       },
       "description": "Build or maintain Cloudflare Sandbox apps on the stable @cloudflare/sandbox package. Use sandbox-next for preview apps and sandbox-migrate-to-next for stable-to-preview migrations.",
       "author": {
@@ -1100,7 +1100,7 @@
         "url": "https://github.com/cloudflare/skills",
         "path": "skills/turnstile-spin",
         "ref": "main",
-        "sha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+        "sha": "a1a43d22585ad23bc4e51dc45dd70be030315939"
       },
       "description": "Set up, repair, or migrate to Cloudflare Turnstile bot verification in an existing frontend and backend, including server-side Siteverify.",
       "author": {
@@ -1115,7 +1115,7 @@
         "url": "https://github.com/cloudflare/skills",
         "path": "skills/web-perf",
         "ref": "main",
-        "sha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+        "sha": "a1a43d22585ad23bc4e51dc45dd70be030315939"
       },
       "description": "Audit, diagnose, or optimize page load and interaction performance via Chrome DevTools MCP — Core Web Vitals and Lighthouse performance scores.",
       "author": {
@@ -1130,7 +1130,7 @@
         "url": "https://github.com/cloudflare/skills",
         "path": "skills/workers-best-practices",
         "ref": "main",
-        "sha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+        "sha": "a1a43d22585ad23bc4e51dc45dd70be030315939"
       },
       "description": "Review and author Cloudflare Workers code against production best practices and common anti-patterns.",
       "author": {
@@ -1145,7 +1145,7 @@
         "url": "https://github.com/cloudflare/skills",
         "path": "skills/wrangler",
         "ref": "main",
-        "sha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+        "sha": "a1a43d22585ad23bc4e51dc45dd70be030315939"
       },
       "description": "Run or troubleshoot Wrangler CLI commands in projects with a Wrangler configuration file — local development, Previews, deployment, and resource management; new projects use the cf CLI instead.",
       "author": {
@@ -1160,7 +1160,7 @@
         "url": "https://github.com/cloudflare/skills",
         "path": "skills/nextjs-on-cloudflare",
         "ref": "main",
-        "sha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+        "sha": "a1a43d22585ad23bc4e51dc45dd70be030315939"
       },
       "description": "Build, migrate, and deploy Next.js apps on Cloudflare Workers with vinext.",
       "author": {
@@ -1175,7 +1175,7 @@
         "url": "https://github.com/cloudflare/skills",
         "path": "skills/basin",
         "ref": "main",
-        "sha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+        "sha": "a1a43d22585ad23bc4e51dc45dd70be030315939"
       },
       "description": "Build and troubleshoot Cloudflare Basin analytics workflows with Basin Pipelines, Basin Catalog, and Basin SQL.",
       "author": {
@@ -1190,7 +1190,7 @@
         "url": "https://github.com/cloudflare/skills",
         "path": "skills/cf-cli",
         "ref": "main",
-        "sha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+        "sha": "a1a43d22585ad23bc4e51dc45dd70be030315939"
       },
       "description": "Cloudflare's official cf CLI (beta) for the public Cloudflare API and Workers projects.",
       "author": {
@@ -1205,7 +1205,7 @@
         "url": "https://github.com/cloudflare/skills",
         "path": "skills/gateway-workers",
         "ref": "main",
-        "sha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+        "sha": "a1a43d22585ad23bc4e51dc45dd70be030315939"
       },
       "description": "Build, debug, or review Cloudflare Workers invoked by the Forward action in Gateway HTTP policies, including the GatewayMiddleware entrypoint, Gateway types, context, and continuation.",
       "author": {
@@ -1220,7 +1220,7 @@
         "url": "https://github.com/cloudflare/skills",
         "path": "skills/k2",
         "ref": "main",
-        "sha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+        "sha": "a1a43d22585ad23bc4e51dc45dd70be030315939"
       },
       "description": "Build and troubleshoot Cloudflare K2 or K2 Streams durable logs.",
       "author": {
@@ -1235,7 +1235,7 @@
         "url": "https://github.com/cloudflare/skills",
         "path": "skills/workers-profiling",
         "ref": "main",
-        "sha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+        "sha": "a1a43d22585ad23bc4e51dc45dd70be030315939"
       },
       "description": "Profile or debug CPU usage and memory allocation in deployed Cloudflare Workers and Durable Objects.",
       "author": {
@@ -1250,7 +1250,7 @@
         "url": "https://github.com/cloudflare/skills",
         "path": "skills/frameworks-on-cloudflare",
         "ref": "main",
-        "sha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+        "sha": "a1a43d22585ad23bc4e51dc45dd70be030315939"
       },
       "description": "Build, migrate, and deploy web-framework applications (Astro, SvelteKit, React Router, TanStack Start, Nuxt, Hono, SPAs) on Cloudflare Workers.",
       "author": {
@@ -1265,7 +1265,7 @@
         "url": "https://github.com/cloudflare/skills",
         "path": "skills/workers-development",
         "ref": "main",
-        "sha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+        "sha": "a1a43d22585ad23bc4e51dc45dd70be030315939"
       },
       "description": "Run, inspect, and debug Cloudflare Workers locally with Local Explorer, and route production debugging to Workers observability.",
       "author": {
@@ -1280,7 +1280,7 @@
         "url": "https://github.com/cloudflare/skills",
         "path": "skills/cloudflare-app-bootstrap",
         "ref": "main",
-        "sha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+        "sha": "a1a43d22585ad23bc4e51dc45dd70be030315939"
       },
       "description": "Get a Cloudflare Workers app to a working local request by connecting its bindings, secrets, and initial data, then verifying real application behavior.",
       "author": {
@@ -1295,7 +1295,7 @@
         "url": "https://github.com/cloudflare/skills",
         "path": "skills/artifacts",
         "ref": "main",
-        "sha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+        "sha": "a1a43d22585ad23bc4e51dc45dd70be030315939"
       },
       "description": "Build, debug, or review code that uses Cloudflare Artifacts, Git-compatible versioned storage, from Workers, the REST API, or Git clients.",
       "author": {
@@ -1310,7 +1310,7 @@
         "url": "https://github.com/cloudflare/skills",
         "path": "skills/flagship",
         "ref": "main",
-        "sha": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+        "sha": "a1a43d22585ad23bc4e51dc45dd70be030315939"
       },
       "description": "Build, debug, or review code that uses Cloudflare Flagship feature flags from Workers, OpenFeature SDKs, the evaluation API, or Wrangler.",
       "author": {
