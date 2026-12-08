@@ -1,6 +1,6 @@
 {
   "name": "cloudflare",
-  "version": "0.0.0+catalog.47dfc2ce969b.e0924cd7228e",
+  "version": "0.0.0+catalog.a1a43d22585a.de268493987d",
   "description": "Discover and choose Cloudflare products for apps, APIs, AI agents, storage, networking, and security, then find the relevant skill or documentation; also triages Cloudflare error pages (52x, 1xxx, 403) between Cloudflare configuration and the origin.",
   "author": {
     "name": "Cloudflare",
