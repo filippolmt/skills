@@ -1,6 +1,6 @@
 {
   "name": "agents-sdk",
-  "version": "0.0.0+catalog.47dfc2ce969b.ba8af7120143",
+  "version": "0.0.0+catalog.a1a43d22585a.295bdbf24eda",
   "description": "Build, debug, or review AI agents on Cloudflare Workers with the Agents SDK (the agents package).",
   "author": {
     "name": "Cloudflare",

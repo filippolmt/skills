@@ -2,7 +2,7 @@
 
 Vendored copy — **do not edit**. Regenerate with `node scripts/gen-skills-tree.js`.
 
-- **Upstream**: https://github.com/cloudflare/skills/tree/47dfc2ce969bf62acf8bc231198ade4bb02712e0/skills/artifacts
-- **Commit**: `47dfc2ce969bf62acf8bc231198ade4bb02712e0`
+- **Upstream**: https://github.com/cloudflare/skills/tree/a1a43d22585ad23bc4e51dc45dd70be030315939/skills/artifacts
+- **Commit**: `a1a43d22585ad23bc4e51dc45dd70be030315939`
 - **Licence**: `LICENSE`, copied beside this file
 - **Catalog entry**: `artifacts` in `.claude-plugin/marketplace.json`
