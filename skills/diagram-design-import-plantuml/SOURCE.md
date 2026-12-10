@@ -1,5 +1,5 @@
 # Source
 
-- **Source**: https://github.com/cathrynlavery/diagram-design/tree/650f6f83ce6c3047c8823f8ea0e4aec343c28dd8/commands/import-plantuml.md
+- **Source**: https://github.com/cathrynlavery/diagram-design/tree/915911e09388b63123a594ff37dd1b7001fa9331/commands/import-plantuml.md
 - **Catalog entry**: `diagram-design`
 - **Transformation**: Converted command to a deterministic namespaced Agent Skill; relative links repointed at sibling skills or the upstream file.
