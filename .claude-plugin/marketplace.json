@@ -1669,7 +1669,7 @@
       },
       "description": "Designs, edits and reviews KiCad circuit boards and schematics: parts and nets, placement and routing, ERC and DRC, pre-order review and fabrication outputs.",
       "author": {
-        "name": "Thompson Labs LLC",
+        "name": "Thompson Labs LLC and American Embedded, LLC",
         "url": "https://github.com/earthtojake"
       }
     },
