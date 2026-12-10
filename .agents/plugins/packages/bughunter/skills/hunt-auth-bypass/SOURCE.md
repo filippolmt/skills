@@ -2,7 +2,7 @@
 
 Vendored copy — **do not edit**. Regenerate with `node scripts/gen-skills-tree.js`.
 
-- **Upstream**: https://github.com/elementalsouls/Claude-BugHunter/tree/03817b086199730664268aa71e640e5ae78760b1/skills/hunt-auth-bypass
-- **Commit**: `03817b086199730664268aa71e640e5ae78760b1`
+- **Upstream**: https://github.com/elementalsouls/Claude-BugHunter/tree/d4a12c91b4b9dc0026747212e355a226a00500db/skills/hunt-auth-bypass
+- **Commit**: `d4a12c91b4b9dc0026747212e355a226a00500db`
 - **Licence**: `LICENSE`, `LICENSE-CONTENT`, copied beside this file
 - **Catalog entry**: `bughunter` in `.claude-plugin/marketplace.json`
