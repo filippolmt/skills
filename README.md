@@ -617,6 +617,20 @@ Snapshot of the catalog — the source of truth is
 | Skill | What it does |
 |---|---|
 | `gh` | Patterns for invoking the GitHub CLI (gh) from agents: structured output, pagination, repo targeting, search vs list, and the gh api fallback. |
+
+### [earthtojake/text-to-cad](https://github.com/earthtojake/text-to-cad) — CAD, PCB and fabrication
+
+| Skill | What it does |
+|---|---|
+| `cad` | Designs and edits 3D CAD (parametric parts, assemblies, mechanisms and 2D cut profiles) as build123d Python shown live in the text-to-cad viewer, with export, conversion and manufacturability checks. |
+| `engineering-drawing` | Makes a PDF engineering drawing of a part, projected from its 3D geometry, with dimensioned orthographic views, hole callouts, notes and a title block. |
+| `fea` | Checks whether a part or an assembly of bonded parts is strong enough under static loads with a linear stress study (FEA), reporting peak stress, safety factor and deflection. |
+| `implicits` | Designs implicit (signed-distance field) models and shows them live in the text-to-cad viewer, with sliders for their parameters. |
+| `pcb` | Designs, edits and reviews KiCad circuit boards and schematics: parts and nets, placement and routing, ERC and DRC, pre-order review and fabrication outputs. |
+| `print3d` | Slices an .stl, .3mf or .obj into G-code with OrcaSlicer and, for a Bambu Lab printer, hands it to Bambu's own app. |
+| `render` | Renders photoreal images and videos of a text-to-cad model, a STEP or an xbf with Blender: hero shots, turntables and films of a model's motion. |
+| `robot-simulation` | Writes and reviews robot and world descriptions (URDF, SRDF, MJCF) for ROS, MoveIt and MuJoCo, generated from a CAD model's joints or written by hand. |
+| `sendcutsend` | Checks DXF and STEP files against SendCutSend.com's ordering guide, catalog and specs before an order. |
 <!-- catalog:end -->
 
 ## External skills (auto-updated by Renovate)

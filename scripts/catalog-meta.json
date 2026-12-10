@@ -25,7 +25,8 @@
     { "repo": "elementalsouls/Claude-BugHunter", "tagline": "bug bounty & authorized red-team", "kind": "plugin" },
     { "repo": "addyosmani/agent-skills", "tagline": "software lifecycle, spec to ship; overlaps mattpocock/skills, enable one set per project", "kind": "plugin" },
     { "repo": "mario-montanari/italiano-scrittura-anti-ai", "tagline": "Italian writing without AI tics", "kind": "plugin" },
-    { "repo": "cli/cli", "tagline": "GitHub CLI", "kind": "skill" }
+    { "repo": "cli/cli", "tagline": "GitHub CLI", "kind": "skill" },
+    { "repo": "earthtojake/text-to-cad", "tagline": "CAD, PCB and fabrication", "kind": "skill" }
   ],
   "omit": [],
   "descriptionReviewed": {
