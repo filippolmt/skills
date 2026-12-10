@@ -1339,8 +1339,8 @@
         "source": "git-subdir",
         "url": "https://github.com/mvanhorn/last30days-skill",
         "path": "skills/last30days",
-        "ref": "v4.9.0",
-        "sha": "9549d211bc68559e42d29463c6febee29d57a193"
+        "ref": "v4.10.0",
+        "sha": "392dc4f4fb2b1a7ff8286b4481f17276a07f262b"
       },
       "description": "Research what people actually say about any topic in the last 30 days. Pulls posts and engagement from Reddit, X, YouTube, TikTok, Hacker News, Polymarket, GitHub, and the web. Includes a doctor health check to diagnose broken or missing sources.",
       "author": {
