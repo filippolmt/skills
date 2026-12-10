@@ -1,5 +1,5 @@
 # Source
 
-- **Source**: https://github.com/elementalsouls/Claude-BugHunter/tree/899b79fa554a694d8e8f311ed0d3b0ec83490a1e/commands/autopilot.md
+- **Source**: https://github.com/elementalsouls/Claude-BugHunter/tree/03817b086199730664268aa71e640e5ae78760b1/commands/autopilot.md
 - **Catalog entry**: `bughunter`
 - **Transformation**: Converted command to a deterministic namespaced Agent Skill; relative links repointed at sibling skills or the upstream file.
