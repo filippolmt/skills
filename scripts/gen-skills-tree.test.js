@@ -19,6 +19,8 @@ const {
   orphanedSources,
   dropSourceRows,
   dropSourceMeta,
+  spentReviews,
+  dropReviews,
   formatLike,
   unresolved,
   build,
@@ -137,6 +139,9 @@ test('a prune that empties a source repo drops its ADR-0014 rows and catalog-met
     '  "curationBaseline": {',
     '    "o/gone": "1111",',
     '    "o/kept": "2222"',
+    '  },',
+    '  "historyReviewed": {',
+    '    "o/gone": { "from": "1111", "to": "3333" }',
     '  }',
     '}',
     '',
@@ -144,7 +149,33 @@ test('a prune that empties a source repo drops its ADR-0014 rows and catalog-met
   assert.deepEqual(JSON.parse(dropSourceMeta(meta, ['o/gone'])), {
     groups: [{ repo: 'o/kept', tagline: 'k', kind: 'skill' }],
     curationBaseline: { 'o/kept': '2222' },
+    historyReviewed: {},
   });
+});
+
+test('a historyReviewed record leaves once no entry is pinned at its from', () => {
+  const ext = (name, repo, sha) => ({ name, source: { source: 'git-subdir', url: `https://github.com/${repo}`, path: name, ref: 'v1', sha } });
+  const reviewed = { 'o/live': { from: 'a', to: 'b' }, 'o/spent': { from: 'a', to: 'b' } };
+  assert.deepEqual(spentReviews(reviewed, [ext('x', 'o/live', 'a'), ext('y', 'o/spent', 'b')]), ['o/spent']);
+  assert.deepEqual(spentReviews(undefined, []), []);
+
+  const meta = [
+    '{',
+    '  "historyReviewed": {',
+    '    "o/live": { "from": "a", "to": "b" },',
+    '    "o/spent": { "from": "a", "to": "b" }',
+    '  },',
+    '  "curationBaseline": {',
+    '    "o/spent": "1111"',
+    '  }',
+    '}',
+    '',
+  ].join('\n');
+  assert.deepEqual(JSON.parse(dropReviews(meta, ['o/spent'])), {
+    historyReviewed: { 'o/live': { from: 'a', to: 'b' } },
+    curationBaseline: { 'o/spent': '1111' },
+  });
+  assert.equal(dropReviews(meta, []), meta);
 });
 
 test('pruneManifest drops a helper from a bundle and bumps its version', () => {

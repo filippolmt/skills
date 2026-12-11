@@ -4,6 +4,9 @@ status: accepted
 
 # Refuse a pinned sha moved off its history
 
+Amended by [ADR-0053](0053-a-checked-move-off-history-is-recorded.md): a move a
+human checked is recorded in `historyReviewed` and passes.
+
 Amends [ADR-0015](0015-an-upstream-removal-is-pruned-at-regeneration.md). That ADR
 lets a Renovate PR through when an entry's `path` is gone at its new `sha`, so
 regeneration can prune it. This assumes the new `sha` comes *after* the old one:

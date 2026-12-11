@@ -78,7 +78,7 @@ run node scripts/gen-skills-tree.js --verify-paths   # classify artifacts and bu
 run node scripts/check-renovate.js                   # Renovate regexes cover every external entry; no orphan packageRules; harness CLIs in workflows pinned and claimed
 # Resolved apart so errexit stops on a missing origin/main instead of passing "".
 sha_base="$(git merge-base HEAD origin/main)"
-run node scripts/check-sha-history.js "$sha_base"    # no pinned sha moved behind, diverged or onto another history
+run node scripts/check-sha-history.js "$sha_base"    # no pinned sha moved behind, diverged or onto another history, unless historyReviewed records the move
 run node scripts/check-whole-sources.js --classified # every external repo is whole or curated in ADR-0014, every curated one has a curation baseline
 run node scripts/check-name-collisions.js            # what claude plugin validate does NOT cover
 run node scripts/check-licence-holders.js            # a licence naming several copyright holders credits each in author.name

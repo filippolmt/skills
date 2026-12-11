@@ -1,5 +1,5 @@
 {
-  "_comment": "Editorial metadata for the README 'Available skills' catalog, consumed by gen-readme.js. Ordered list of source repos with a display tagline and column kind. Everything else (skill names, descriptions, URLs) is derived from marketplace.json; bundles omit themselves, since a local plugin shipping no artifacts of its own is what a bundle IS. Add a group entry here when you reference a skill from a new repo. 'omit' is for an entry a human decides to hide for a reason no rule can derive — it is empty on purpose. 'descriptionReviewed' maps an entry name to the upstream sha a review kept its description at, read by check-upstream-descriptions.js (ADR-0029). 'curationBaseline' maps each curated source repo to the upstream sha a human last looked through its skills at, read by check-whole-sources.js --curated (ADR-0039).",
+  "_comment": "Editorial metadata for the README 'Available skills' catalog, consumed by gen-readme.js. Ordered list of source repos with a display tagline and column kind. Everything else (skill names, descriptions, URLs) is derived from marketplace.json; bundles omit themselves, since a local plugin shipping no artifacts of its own is what a bundle IS. Add a group entry here when you reference a skill from a new repo. 'omit' is for an entry a human decides to hide for a reason no rule can derive — it is empty on purpose. 'descriptionReviewed' maps an entry name to the upstream sha a review kept its description at, read by check-upstream-descriptions.js (ADR-0029). 'curationBaseline' maps each curated source repo to the upstream sha a human last looked through its skills at, read by check-whole-sources.js --curated (ADR-0039). 'historyReviewed' maps a source repo to a pinned-sha move off its history that a human checked, { from, to } as full shas, read by check-sha-history.js (ADR-0053). Keep each record on one line, which is how a prune finds and drops it (ADR-0051); once no entry is pinned at its 'from', gen-skills-tree.js drops it at the next regeneration.",
   "groups": [
     { "repo": "mattpocock/skills", "tagline": "engineering & productivity", "kind": "skill" },
     { "repo": "Nutlope/hallmark", "tagline": "anti-AI-slop interface design", "kind": "skill" },
@@ -29,6 +29,9 @@
     { "repo": "earthtojake/text-to-cad", "tagline": "CAD, PCB and fabrication", "kind": "skill" }
   ],
   "omit": [],
+  "historyReviewed": {
+    "pbakaus/impeccable": { "from": "179c3919db60d1b097268e241c96cd198698a929", "to": "246123e2cff965b81ae1faafcacd793fb3fea470" }
+  },
   "descriptionReviewed": {
     "bughunter": "c5ff11779ee00beda2cbe05d5093fcd4ecba8f04",
     "cloudflare-email-service": "86505e44f87d801aa1864a3c4109e9a8ae5c409f",
