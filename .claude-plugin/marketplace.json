@@ -1604,13 +1604,13 @@
         "source": "git-subdir",
         "url": "https://github.com/earthtojake/text-to-cad",
         "path": "skills/cad",
-        "ref": "v0.11.24",
-        "sha": "5765534aa2cc6cf690f930cd89a813baa00a5f34"
+        "ref": "v0.11.25",
+        "sha": "1166020ba4ae34332d0613fe488c00f4f319f76c"
       },
       "description": "Designs and edits 3D CAD (parametric parts, assemblies, mechanisms and 2D cut profiles) as build123d Python shown live in the text-to-cad viewer, with export, conversion and manufacturability checks.",
       "author": {
         "name": "Thompson Labs LLC",
-        "url": "https://github.com/earthtojake"
+        "url": "https://github.com/earthtojake/text-to-cad"
       }
     },
     {
@@ -1619,13 +1619,13 @@
         "source": "git-subdir",
         "url": "https://github.com/earthtojake/text-to-cad",
         "path": "skills/engineering-drawing",
-        "ref": "v0.11.24",
-        "sha": "5765534aa2cc6cf690f930cd89a813baa00a5f34"
+        "ref": "v0.11.25",
+        "sha": "1166020ba4ae34332d0613fe488c00f4f319f76c"
       },
       "description": "Makes a PDF engineering drawing of a part, projected from its 3D geometry, with dimensioned orthographic views, hole callouts, notes and a title block.",
       "author": {
         "name": "Thompson Labs LLC",
-        "url": "https://github.com/earthtojake"
+        "url": "https://github.com/earthtojake/text-to-cad"
       }
     },
     {
@@ -1634,13 +1634,13 @@
         "source": "git-subdir",
         "url": "https://github.com/earthtojake/text-to-cad",
         "path": "skills/fea",
-        "ref": "v0.11.24",
-        "sha": "5765534aa2cc6cf690f930cd89a813baa00a5f34"
+        "ref": "v0.11.25",
+        "sha": "1166020ba4ae34332d0613fe488c00f4f319f76c"
       },
       "description": "Checks whether a part or an assembly of bonded parts is strong enough under static loads with a linear stress study (FEA), reporting peak stress, safety factor and deflection.",
       "author": {
         "name": "Thompson Labs LLC",
-        "url": "https://github.com/earthtojake"
+        "url": "https://github.com/earthtojake/text-to-cad"
       }
     },
     {
@@ -1649,13 +1649,13 @@
         "source": "git-subdir",
         "url": "https://github.com/earthtojake/text-to-cad",
         "path": "skills/implicits",
-        "ref": "v0.11.24",
-        "sha": "5765534aa2cc6cf690f930cd89a813baa00a5f34"
+        "ref": "v0.11.25",
+        "sha": "1166020ba4ae34332d0613fe488c00f4f319f76c"
       },
       "description": "Designs implicit (signed-distance field) models and shows them live in the text-to-cad viewer, with sliders for their parameters.",
       "author": {
         "name": "Thompson Labs LLC",
-        "url": "https://github.com/earthtojake"
+        "url": "https://github.com/earthtojake/text-to-cad"
       }
     },
     {
@@ -1664,13 +1664,13 @@
         "source": "git-subdir",
         "url": "https://github.com/earthtojake/text-to-cad",
         "path": "skills/pcb",
-        "ref": "v0.11.24",
-        "sha": "5765534aa2cc6cf690f930cd89a813baa00a5f34"
+        "ref": "v0.11.25",
+        "sha": "1166020ba4ae34332d0613fe488c00f4f319f76c"
       },
       "description": "Designs, edits and reviews KiCad circuit boards and schematics: parts and nets, placement and routing, ERC and DRC, pre-order review and fabrication outputs.",
       "author": {
         "name": "Thompson Labs LLC and American Embedded, LLC",
-        "url": "https://github.com/earthtojake"
+        "url": "https://github.com/earthtojake/text-to-cad"
       }
     },
     {
@@ -1679,13 +1679,13 @@
         "source": "git-subdir",
         "url": "https://github.com/earthtojake/text-to-cad",
         "path": "skills/print3d",
-        "ref": "v0.11.24",
-        "sha": "5765534aa2cc6cf690f930cd89a813baa00a5f34"
+        "ref": "v0.11.25",
+        "sha": "1166020ba4ae34332d0613fe488c00f4f319f76c"
       },
       "description": "Slices an .stl, .3mf or .obj into G-code with OrcaSlicer and, for a Bambu Lab printer, hands it to Bambu's own app.",
       "author": {
         "name": "Thompson Labs LLC",
-        "url": "https://github.com/earthtojake"
+        "url": "https://github.com/earthtojake/text-to-cad"
       }
     },
     {
@@ -1694,13 +1694,13 @@
         "source": "git-subdir",
         "url": "https://github.com/earthtojake/text-to-cad",
         "path": "skills/render",
-        "ref": "v0.11.24",
-        "sha": "5765534aa2cc6cf690f930cd89a813baa00a5f34"
+        "ref": "v0.11.25",
+        "sha": "1166020ba4ae34332d0613fe488c00f4f319f76c"
       },
       "description": "Renders photoreal images and videos of a text-to-cad model, a STEP or an xbf with Blender: hero shots, turntables and films of a model's motion.",
       "author": {
         "name": "Thompson Labs LLC",
-        "url": "https://github.com/earthtojake"
+        "url": "https://github.com/earthtojake/text-to-cad"
       }
     },
     {
@@ -1709,13 +1709,13 @@
         "source": "git-subdir",
         "url": "https://github.com/earthtojake/text-to-cad",
         "path": "skills/robot-simulation",
-        "ref": "v0.11.24",
-        "sha": "5765534aa2cc6cf690f930cd89a813baa00a5f34"
+        "ref": "v0.11.25",
+        "sha": "1166020ba4ae34332d0613fe488c00f4f319f76c"
       },
       "description": "Writes and reviews robot and world descriptions (URDF, SRDF, MJCF) for ROS, MoveIt and MuJoCo, generated from a CAD model's joints or written by hand; it runs no simulation itself.",
       "author": {
         "name": "Thompson Labs LLC",
-        "url": "https://github.com/earthtojake"
+        "url": "https://github.com/earthtojake/text-to-cad"
       }
     },
     {
@@ -1724,13 +1724,13 @@
         "source": "git-subdir",
         "url": "https://github.com/earthtojake/text-to-cad",
         "path": "skills/sendcutsend",
-        "ref": "v0.11.24",
-        "sha": "5765534aa2cc6cf690f930cd89a813baa00a5f34"
+        "ref": "v0.11.25",
+        "sha": "1166020ba4ae34332d0613fe488c00f4f319f76c"
       },
       "description": "Checks DXF and STEP files against SendCutSend.com's ordering guide, catalog and specs before an order.",
       "author": {
         "name": "Thompson Labs LLC",
-        "url": "https://github.com/earthtojake"
+        "url": "https://github.com/earthtojake/text-to-cad"
       }
     }
   ]
