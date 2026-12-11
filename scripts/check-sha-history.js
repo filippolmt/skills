@@ -7,7 +7,7 @@
 // DIVERGED is a different event: a retired tag series that outranks the current one
 // (ADR-0040), a force-push, a tag series restarted. Merged, it automerges and the
 // next regeneration prunes a skill nobody removed. This fails such a PR instead,
-// so a human decides.
+// so a human decides, and records a checked move in `historyReviewed` (ADR-0053).
 //
 // Usage: node scripts/check-sha-history.js <base-ref>
 //   e.g. "$(git merge-base HEAD origin/main)" locally; HEAD^1, the merge commit's
@@ -17,7 +17,7 @@
 // 2: the base cannot be read or the GitHub API fails.
 
 const { execFileSync } = require('child_process');
-const { readCatalog, isExternal, repoOf } = require('./catalog.js');
+const { readCatalog, readCatalogMeta, isExternal, repoOf } = require('./catalog.js');
 const { githubApi } = require('./github.js');
 
 // Pure: { moves, rehomed } for the external entries present on both sides.
@@ -51,18 +51,32 @@ async function compareStatus(api, repo, from, to) {
   }
 }
 
+const PASSES = ['ahead', 'identical'];
+
 // `compare` takes (repo, from, to) and resolves to GitHub's compare status. A repo
-// pinning several entries to one move is compared once.
-async function historyErrors(moves, compare) {
+// pinning several entries to one move is compared once. `reviewed` maps a repo to a
+// move a human checked, `{ from, to }` (ADR-0053): a move off the history of `from`
+// passes when its target is `to` or ahead of it, so a later bump before the merge
+// still passes. A record whose `from` is no longer pinned matches no move.
+async function historyErrors(moves, compare, reviewed = {}) {
   const statuses = new Map();
+  const status = async (repo, from, to) => {
+    const key = `${repo}@${from}...${to}`;
+    if (!statuses.has(key)) statuses.set(key, await compare(repo, from, to));
+    return statuses.get(key);
+  };
   const errors = [];
   for (const m of moves) {
-    const key = `${m.repo}@${m.from}...${m.to}`;
-    if (!statuses.has(key)) statuses.set(key, await compare(m.repo, m.from, m.to));
-    const status = statuses.get(key);
-    if (!['ahead', 'identical'].includes(status)) {
-      errors.push(`${m.name} (${m.repo}): ${m.from.slice(0, 7)} -> ${m.to.slice(0, 7)} is ${status}`);
+    const moved = await status(m.repo, m.from, m.to);
+    if (PASSES.includes(moved)) continue;
+    const r = reviewed[m.repo];
+    let error = `${m.name} (${m.repo}): ${m.from.slice(0, 7)} -> ${m.to.slice(0, 7)} is ${moved}`;
+    if (r && r.from === m.from) {
+      const fromReviewed = await status(m.repo, r.to, m.to);
+      if (PASSES.includes(fromReviewed)) continue;
+      error += `, and ${fromReviewed} from the reviewed ${r.to.slice(0, 7)}`;
     }
+    errors.push(error);
   }
   return errors;
 }
@@ -76,15 +90,17 @@ if (require.main === module) {
     const baseText = execFileSync('git', ['show', `${baseRef}:.claude-plugin/marketplace.json`], { encoding: 'utf8' });
     const { moves, rehomed } = movedPins(JSON.parse(baseText).plugins, readCatalog().plugins);
     for (const r of rehomed) console.log(`Note: ${r.name} moved from ${r.from} to ${r.to}; no history to compare, check its path by hand.`);
-    const errors = await historyErrors(moves, (repo, from, to) => compareStatus(githubApi, repo, from, to));
+    const errors = await historyErrors(moves, (repo, from, to) => compareStatus(githubApi, repo, from, to),
+      readCatalogMeta().historyReviewed);
     if (errors.length) {
       console.error('Pinned shas moved off their history; the next regeneration would prune what\n' +
-        'upstream never removed. Check the new ref before merging (ADR-0041):\n' +
+        'upstream never removed. Check the new ref before merging (ADR-0041); once\n' +
+        'checked, record the move in `historyReviewed` in scripts/catalog-meta.json (ADR-0053):\n' +
         errors.map((e) => `  ${e}`).join('\n'));
       process.exitCode = 1;
       return;
     }
-    console.log(`${moves.length} moved ${moves.length === 1 ? 'sha is' : 'shas are'} ahead of the pin.`);
+    console.log(`${moves.length} moved ${moves.length === 1 ? 'sha is' : 'shas are'} ahead of the pin or of a reviewed move.`);
   })().catch((err) => {
     console.error(err.message);
     process.exitCode = 2;

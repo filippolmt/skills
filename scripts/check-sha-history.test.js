@@ -38,3 +38,15 @@ test('compare 404 (no merge base) reads unrelated; any other error is rethrown',
   assert.equal(await compareStatus(failing(404), 'acme/skills', 'a', 'b'), 'unrelated');
   await assert.rejects(compareStatus(failing(503), 'acme/skills', 'a', 'b'), /503/);
 });
+
+test('a reviewed move passes from its from-sha to its target or past it, and nothing else', async () => {
+  const status = { 'a...r': 'diverged', 'a...s': 'diverged', 'a...t': 'diverged', 'r...s': 'ahead', 'r...t': 'diverged', 'b...r': 'diverged' };
+  const compare = async (_repo, from, to) => status[`${from}...${to}`] ?? 'identical';
+  const move = (from, to) => ({ name: `${from}-${to}`, repo: 'acme/skills', from, to });
+  const reviewed = { 'acme/skills': { from: 'a', to: 'r' } };
+  const errors = await historyErrors([move('a', 'r'), move('a', 's'), move('a', 't'), move('b', 'r')], compare, reviewed);
+  assert.deepEqual(errors, [
+    'a-t (acme/skills): a -> t is diverged, and diverged from the reviewed r',
+    'b-r (acme/skills): b -> r is diverged',
+  ]);
+});
