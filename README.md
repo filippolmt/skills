@@ -629,7 +629,7 @@ Snapshot of the catalog — the source of truth is
 | `pcb` | Designs, edits and reviews KiCad circuit boards and schematics: parts and nets, placement and routing, ERC and DRC, pre-order review and fabrication outputs. |
 | `print3d` | Slices an .stl, .3mf or .obj into G-code with OrcaSlicer and, for a Bambu Lab printer, hands it to Bambu's own app. |
 | `render` | Renders photoreal images and videos of a text-to-cad model, a STEP or an xbf with Blender: hero shots, turntables and films of a model's motion. |
-| `robot-simulation` | Writes and reviews robot and world descriptions (URDF, SRDF, MJCF) for ROS, MoveIt and MuJoCo, generated from a CAD model's joints or written by hand. |
+| `robot-simulation` | Writes and reviews robot and world descriptions (URDF, SRDF, MJCF) for ROS, MoveIt and MuJoCo, generated from a CAD model's joints or written by hand; it runs no simulation itself. |
 | `sendcutsend` | Checks DXF and STEP files against SendCutSend.com's ordering guide, catalog and specs before an order. |
 <!-- catalog:end -->
 

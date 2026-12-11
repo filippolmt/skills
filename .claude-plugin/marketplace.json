@@ -1712,7 +1712,7 @@
         "ref": "v0.11.24",
         "sha": "5765534aa2cc6cf690f930cd89a813baa00a5f34"
       },
-      "description": "Writes and reviews robot and world descriptions (URDF, SRDF, MJCF) for ROS, MoveIt and MuJoCo, generated from a CAD model's joints or written by hand.",
+      "description": "Writes and reviews robot and world descriptions (URDF, SRDF, MJCF) for ROS, MoveIt and MuJoCo, generated from a CAD model's joints or written by hand; it runs no simulation itself.",
       "author": {
         "name": "Thompson Labs LLC",
         "url": "https://github.com/earthtojake"
