@@ -166,6 +166,8 @@ const isPlainLicence = (name) => new RegExp(`^(?:${LICENCE})$`, 'i').test(name.r
 const filesIn = (dir, stem) => fs.readdirSync(dir, { withFileTypes: true })
   .filter((item) => item.isFile() && hasStem(item.name, stem)).map((item) => item.name).sort();
 const licencesIn = (dir) => filesIn(dir, LICENCE);
+// A file name that holds licence terms: LICENSE, MIT-LICENSE, COPYING.LESSER, LICENSE.md.
+const isLicenceName = (name) => hasStem(name, LICENCE);
 
 function requireRedistributionLicence(entry, plugin) {
   const licences = licencesIn(entry.repoRoot);
@@ -302,4 +304,4 @@ function writeConvertedSkill(entry, plugin, artifact, destination) {
   return name;
 }
 
-module.exports = { copySkill, dropClaudeHooks, licencesIn, requireRedistributionLicence, copyAttribution, addProvenance, convertedSkillName, copySelfContained, parseFrontmatter, validateSkillName, validatePortableArtifacts, validateSkillDirectories, writeConvertedSkill };
+module.exports = { copySkill, dropClaudeHooks, licencesIn, isLicenceName, requireRedistributionLicence, copyAttribution, addProvenance, convertedSkillName, copySelfContained, parseFrontmatter, validateSkillName, validatePortableArtifacts, validateSkillDirectories, writeConvertedSkill };

@@ -30,4 +30,14 @@ async function githubApi(apiPath) {
   return res.json();
 }
 
-module.exports = { githubApi };
+// GET a file at a commit from raw.githubusercontent.com, which spends no API quota:
+// its text, or null on 404. Anything else throws, so the caller exits 2 instead of
+// reporting on half the catalog.
+async function rawFile(repo, sha, file) {
+  const res = await fetch(`https://raw.githubusercontent.com/${repo}/${sha}/${file}`);
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`${repo}@${sha}/${file}: ${res.status}`);
+  return res.text();
+}
+
+module.exports = { githubApi, rawFile };

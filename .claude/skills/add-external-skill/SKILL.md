@@ -13,7 +13,10 @@ Arguments: `$ARGUMENTS`
 Default `name` to the skill folder's basename for a per-skill entry, or the
 upstream manifest's name for a whole-plugin entry. If Claude rejects that name as
 reserved, choose a descriptive catalog alias and report it; keep the upstream
-source unchanged.
+source unchanged. The alias names the Claude plugin and the Codex package; the
+skill inside keeps its frontmatter `name` in every harness (the
+`image-to-code-skill` entry ships the skill `image-to-code`), so `$<name>`
+prompts and cross-references keep working.
 
 ## Fetches
 
@@ -49,7 +52,9 @@ curl -fsSL "https://raw.githubusercontent.com/<owner>/<repo>/<sha>/<path>/SKILL.
 The upstream author comes from the source that owns the attribution: its plugin
 manifest first, then its licence, then the GitHub owner's profile. The manifest
 counts only when the entry's `path` is that plugin root; a standalone skill folder
-takes its licence's copyright holder, plus every author the skill itself credits
+takes every copyright holder its licence names (a second notice, such as
+"Portions adapted from … Copyright …", counts; `check-licence-holders.js`
+enforces it), plus every author the skill itself credits
 for its content (`metadata.credits`, a `CREDITS.md`): `pr` is "Matt Pocock and
 Dex Horthy". Preserve multiple credited authors; do not substitute the
 marketplace owner.
@@ -144,6 +149,8 @@ workflow, as specified by CLAUDE.md.
    upstream's description (its first sentence when that already reads well),
    or of the `SKILL.md` body when upstream's is empty or unusable. Drop the
    "Use when…" trigger clauses: they steer the harness, not the catalog reader.
+   Keep a scope clause when the name promises something the skill does not do
+   (`robot-simulation`: "it runs no simulation itself").
    For a **whole-plugin** entry, list its bundled artifacts (agents +
    skills), e.g. `"…: bash-pro and posix-shell-pro agents plus the
    bash-defensive-patterns, bats-testing-patterns, and shellcheck-configuration

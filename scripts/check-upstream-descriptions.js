@@ -16,6 +16,7 @@
 
 const { execFileSync } = require('child_process');
 const { readCatalog, readCatalogMeta, isExternal, entryPath, repoOf, root } = require('./catalog.js');
+const { rawFile } = require('./github.js');
 
 const CATALOG = '.claude-plugin/marketplace.json';
 const BOT = /\[bot\]$/;
@@ -94,21 +95,13 @@ function report(entries) {
     'run `node scripts/check-upstream-descriptions.js` locally for them.\n' + tail;
 }
 
-// raw.githubusercontent.com spends no API quota. Anything but 200 or 404 throws,
-// so the caller exits 2 instead of reporting on half the catalog.
-async function raw(repo, sha, file) {
-  const res = await fetch(`https://raw.githubusercontent.com/${repo}/${sha}/${file}`);
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`${repo}@${sha}/${file}: ${res.status}`);
-  return res.text();
-}
 
 async function upstreamDescription(e, sha) {
   const sub = entryPath(e);
   const dir = sub === '.' ? '' : `${sub}/`;
-  const manifest = await raw(repoOf(e), sha, `${dir}.claude-plugin/plugin.json`);
+  const manifest = await rawFile(repoOf(e), sha, `${dir}.claude-plugin/plugin.json`);
   if (manifest) return descriptionOf({ manifest });
-  const skill = await raw(repoOf(e), sha, `${dir}SKILL.md`);
+  const skill = await rawFile(repoOf(e), sha, `${dir}SKILL.md`);
   return skill ? descriptionOf({ skill }) : null;
 }
 

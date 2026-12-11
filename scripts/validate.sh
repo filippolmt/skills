@@ -81,6 +81,7 @@ sha_base="$(git merge-base HEAD origin/main)"
 run node scripts/check-sha-history.js "$sha_base"    # no pinned sha moved behind, diverged or onto another history
 run node scripts/check-whole-sources.js --classified # every external repo is whole or curated in ADR-0014, every curated one has a curation baseline
 run node scripts/check-name-collisions.js            # what claude plugin validate does NOT cover
+run node scripts/check-licence-holders.js            # a licence naming several copyright holders credits each in author.name
 # Its `❯` lines report what each hooks module hooks and calls, not warnings: a
 # "gating hook with/without .catch" line is a fact (plugin-authoring reference).
 # A finding fails the run, as with every other check here.
