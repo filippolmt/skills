@@ -94,6 +94,7 @@ and a stale row would silently exclude a later skill reusing its name.
 | `addyosmani/agent-skills` | whole | whole-plugin entry |
 | `mario-montanari/italiano-scrittura-anti-ai` | whole | whole-plugin entry |
 | `cli/cli` | curated | Only `gh`; `gh-skill` (manages skills through the `gh skill` command) not picked, and `.github/skills/` are the repo's own maintainer skills |
+| `earthtojake/text-to-cad` | whole | Every skill needs upstream's `cad` CLI, installed with `uv tool install --force cad` |
 
 ### Catalog exclusions
 
