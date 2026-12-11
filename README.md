@@ -775,6 +775,7 @@ sha_base="$(git merge-base HEAD origin/main)"
 node scripts/check-sha-history.js "$sha_base"   # no pinned sha moved behind, diverged or onto another history
 node scripts/check-whole-sources.js --classified # every external repo is whole or curated in ADR-0014, every curated one has a curation baseline
 node scripts/check-name-collisions.js           # what validate does NOT cover
+node scripts/check-licence-holders.js           # a licence naming several copyright holders credits each in author.name
 claude plugin validate .                        # marketplace + all local plugins
 ```
 

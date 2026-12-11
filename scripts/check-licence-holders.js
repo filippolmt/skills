@@ -9,87 +9,87 @@
 // catalog legitimately writes "Leon Lin" for "Leonxlnx" and "Cloudflare" for
 // "Cloudflare, Inc.", which no string match can tell from a mistake.
 //
-// An entry whose path is a plugin root takes its author from the manifest, so it
-// is skipped. The licence read is the entry folder's own, else the repo root's.
+// A pull-request gate, not a drift report: a sha bump that brings a new holder
+// goes red until the author credits it. An entry whose path is a plugin root takes
+// its author from the manifest, so it is skipped. The licences read are the entry
+// folder's own, else the repo root's, named as gen-skills-tree names them.
 //
 // Usage: node scripts/check-licence-holders.js   (exit 1 on a missing holder, 2 on a fetch error)
 
+const path = require('path');
 const { readCatalog, isExternal, entryPath, repoOf } = require('./catalog.js');
+const { githubApi, rawFile } = require('./github.js');
+const { isLicenceName } = require('./portable-artifacts.js');
 
-const LICENCE_FILES = ['LICENSE', 'LICENSE.md', 'LICENSE.txt', 'LICENCE', 'LICENCE.md', 'COPYING'];
-
-// Pure: the holders a licence text names, one per `Copyright` notice, without
-// years, emails, URLs, parentheticals or a trailing "MIT License:". The Apache
-// template line and prose about copyright ("copyright notice", "copyright license")
-// name nobody.
+// Pure: the holders a licence text names. A notice is "Copyright" followed by
+// (c)/© or a year, so prose about copyright ("copyright notice", "copyright
+// license") and the Apache template's "[name of copyright owner]" name nobody.
+// Years, emails, URLs, parentheticals and a trailing "MIT License:" are dropped,
+// and "X and Y" names two holders.
 function holders(text) {
   const found = [];
   for (const line of text.split(/\r?\n/)) {
-    const m = /\bcopyright\s+(?:\(c\)\s*|©\s*)*((?:\d{4}|present)(?:\s*[-–,]\s*(?:\d{4}|present))*\s*,?\s*)?(.*)$/i.exec(line);
-    if (!m || !m[1] || /\[/.test(m[2])) continue;
-    const holder = m[2]
+    const m = /\bcopyright\s+((?:\(c\)|©)\s*)?((?:\d{4}|present)(?:\s*[-–,]\s*(?:\d{4}|present))*\s*,?\s*)?(.*)$/i.exec(line);
+    if (!m || (!m[1] && !m[2]) || /\[/.test(m[3])) continue;
+    const named = m[3]
       .replace(/<[^>]*>|\([^)]*\)/g, '')
       .replace(/,?\s*[\w.-]+ licen[cs]e:?\s*$/i, '')
-      .replace(/[\s.,;:]+$/, '')
-      .trim();
-    if (holder && !found.includes(holder)) found.push(holder);
+      .replace(/[\s.,;:]+$/, '');
+    for (const holder of named.split(/\s+(?:and|&)\s+/i).map((h) => h.trim())) {
+      if (holder && !found.includes(holder)) found.push(holder);
+    }
   }
   return found;
 }
 
-// Pure: comparable core of a name — lower case, no punctuation, no company suffix.
-const core = (name) => name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ')
-  .replace(/\b(?:inc|llc|ltd|corp|corporation|gmbh)\b/g, ' ').replace(/\s+/g, ' ').trim();
+// Pure: a name reduced for comparison — lower case, words only, no company suffix,
+// padded so a match is on whole words ("Al" is not credited by "Alice").
+const comparableName = (name) => ` ${name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ')
+  .replace(/\b(?:inc|llc|ltd|corp|corporation|gmbh)\b/g, ' ').replace(/\s+/g, ' ').trim()} `;
 
 // Pure: holders of a multi-holder licence that `author` does not credit.
 function missingHolders(author, text) {
   const all = holders(text);
   if (all.length < 2) return [];
-  const credited = core(author || '');
-  return all.filter((holder) => !credited.includes(core(holder)));
+  const credited = comparableName(author || '');
+  return all.filter((holder) => !credited.includes(comparableName(holder)));
 }
 
-const cache = new Map();
-// raw.githubusercontent.com spends no API quota; anything but 200 or 404 throws.
-function raw(repo, sha, file) {
-  const key = `${repo}@${sha}/${file}`;
-  if (!cache.has(key)) {
-    cache.set(key, fetch(`https://raw.githubusercontent.com/${key.replace('@', '/')}`).then(async (res) => {
-      if (res.status === 404) return null;
-      if (!res.ok) throw new Error(`${key}: ${res.status}`);
-      return res.text();
+const trees = new Map();
+// One tree listing per repo@sha, shared by every entry of that repo.
+function treeOf(repo, sha) {
+  const key = `${repo}@${sha}`;
+  if (!trees.has(key)) {
+    trees.set(key, githubApi(`repos/${repo}/git/trees/${sha}?recursive=1`).then((tree) => {
+      if (tree.truncated) throw new Error(`${key}: tree listing truncated`);
+      return tree.tree.filter((item) => item.type === 'blob').map((item) => item.path);
     }));
   }
-  return cache.get(key);
+  return trees.get(key);
 }
 
-async function licenceOf(repo, sha, dir) {
-  for (const prefix of dir ? [dir, ''] : ['']) {
-    for (const name of LICENCE_FILES) {
-      const text = await raw(repo, sha, prefix + name);
-      if (text !== null) return { file: prefix + name, text };
-    }
-  }
-  return null;
-}
+// Pure: the licence files directly in `dir` ('' for the repo root).
+const licencesAt = (files, dir) => files
+  .filter((file) => path.posix.dirname(file) === (dir || '.') && isLicenceName(path.posix.basename(file))).sort();
 
 async function check(entry) {
   const sub = entryPath(entry);
-  const dir = sub === '.' ? '' : `${sub}/`;
+  const dir = sub === '.' ? '' : sub;
   const [repo, sha] = [repoOf(entry), entry.source.sha];
-  if (await raw(repo, sha, `${dir}.claude-plugin/plugin.json`)) return null;
-  const licence = await licenceOf(repo, sha, dir);
-  if (!licence) return null; // gen-skills-tree refuses a source with no licence
-  const missing = missingHolders(entry.author && entry.author.name, licence.text);
-  return missing.length ? { entry, file: licence.file, missing } : null;
+  const files = await treeOf(repo, sha);
+  if (files.includes(path.posix.join(dir, '.claude-plugin/plugin.json'))) return null;
+  const licences = licencesAt(files, dir).length ? licencesAt(files, dir) : licencesAt(files, '');
+  const text = (await Promise.all(licences.map((file) => rawFile(repo, sha, file)))).join('\n');
+  const missing = missingHolders(entry.author && entry.author.name, text);
+  return missing.length ? { entry, files: licences, missing } : null;
 }
 
 async function main() {
   const results = await Promise.all(readCatalog().plugins.filter(isExternal).map(check));
   const failures = results.filter(Boolean);
   if (!failures.length) return console.log('Every multi-holder licence is credited in its entry\'s author.');
-  for (const { entry, file, missing } of failures) {
-    console.error(`${entry.name}: ${repoOf(entry)}/${file} also names ${missing.map((h) => `"${h}"`).join(', ')}, ` +
+  for (const { entry, files, missing } of failures) {
+    console.error(`${entry.name}: ${repoOf(entry)} ${files.join(', ')} also names ${missing.map((h) => `"${h}"`).join(', ')}, ` +
       `missing from author "${entry.author && entry.author.name}"`);
   }
   console.error('\nCredit every holder in author.name, e.g. "Thompson Labs LLC and American Embedded, LLC".');
@@ -103,4 +103,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { holders, missingHolders };
+module.exports = { holders, missingHolders, licencesAt };
