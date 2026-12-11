@@ -1532,8 +1532,8 @@
         "source": "git-subdir",
         "url": "https://github.com/microsoft/playwright-cli",
         "path": "skills/playwright-cli",
-        "ref": "v0.1.25",
-        "sha": "c872a33cec77fa03c28fa7c6d1ad99d15d04ce42"
+        "ref": "v0.1.26",
+        "sha": "9d4d8e9a9070b2cb3438e64477b2f2674f52bce0"
       },
       "description": "Automate browser interactions, test web pages and work with Playwright tests through the playwright-cli command.",
       "author": {
