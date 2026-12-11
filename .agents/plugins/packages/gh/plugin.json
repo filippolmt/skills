@@ -1,6 +1,6 @@
 {
   "name": "gh",
-  "version": "2.106.1+catalog.9171e63e7e60.5adcb77a77e7",
+  "version": "2.107.0+catalog.402901daf95f.6036e5a0f4ce",
   "description": "Patterns for invoking the GitHub CLI (gh) from agents: structured output, pagination, repo targeting, search vs list, and the gh api fallback.",
   "author": {
     "name": "GitHub Inc.",
