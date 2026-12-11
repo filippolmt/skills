@@ -1,0 +1,11 @@
+{
+  "name": "render",
+  "version": "0.11.25+catalog.1166020ba4ae.5985aad44b1b",
+  "description": "Renders photoreal images and videos of a text-to-cad model, a STEP or an xbf with Blender: hero shots, turntables and films of a model's motion.",
+  "author": {
+    "name": "Thompson Labs LLC",
+    "url": "https://github.com/earthtojake/text-to-cad"
+  },
+  "repository": "https://github.com/earthtojake/text-to-cad",
+  "skills": "./skills/"
+}

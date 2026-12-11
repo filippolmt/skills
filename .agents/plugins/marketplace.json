@@ -1251,6 +1251,114 @@
         "authentication": "ON_INSTALL"
       },
       "category": "Developer Tools"
+    },
+    {
+      "name": "cad",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/packages/cad"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "engineering-drawing",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/packages/engineering-drawing"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "fea",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/packages/fea"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "implicits",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/packages/implicits"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "pcb",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/packages/pcb"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "print3d",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/packages/print3d"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "render",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/packages/render"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "robot-simulation",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/packages/robot-simulation"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "sendcutsend",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/packages/sendcutsend"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
     }
   ]
 }
