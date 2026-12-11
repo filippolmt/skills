@@ -2,7 +2,7 @@
 
 Vendored copy — **do not edit**. Regenerate with `node scripts/gen-skills-tree.js`.
 
-- **Upstream**: https://github.com/elementalsouls/Claude-BugHunter/tree/d4a12c91b4b9dc0026747212e355a226a00500db/skills/hunt-fintech-graphql
-- **Commit**: `d4a12c91b4b9dc0026747212e355a226a00500db`
+- **Upstream**: https://github.com/elementalsouls/Claude-BugHunter/tree/552974dfb47a9bc7f2911be581e79cb48ef43130/skills/hunt-fintech-graphql
+- **Commit**: `552974dfb47a9bc7f2911be581e79cb48ef43130`
 - **Licence**: `LICENSE`, `LICENSE-CONTENT`, copied beside this file
 - **Catalog entry**: `bughunter` in `.claude-plugin/marketplace.json`
