@@ -14,6 +14,11 @@
 // its author from the manifest, so it is skipped. The licences read are the entry
 // folder's own, else the repo root's, named as gen-skills-tree names them.
 //
+// NOTICE and THIRD_PARTY files stay unread: they attribute bundled material (fonts,
+// brand-mark data), not the skill's authors, and archify's NOTICE repeats its
+// LICENSE-MIT. A notice with neither (c) nor a year is skipped: in the catalog every
+// such line is licence prose ("copyright and certain other rights"), never a holder.
+//
 // Usage: node scripts/check-licence-holders.js   (exit 1 on a missing holder, 2 on a fetch error)
 
 const path = require('path');
