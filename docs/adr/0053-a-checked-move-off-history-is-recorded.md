@@ -24,9 +24,15 @@ record and its target is the record's `to` or ahead of it. A later Renovate bump
 the same pull request therefore still passes; a move from any other pin, or onto a
 target off the reviewed history, still fails.
 
-The record is the review: it is committed in its own pull request, which states what
-was checked (the files under the entry's `path` that the move drops, and why
-upstream dropped them).
+The record is the review. The pull request that adds it states what was checked:
+for every entry pinned in the repo, the files under its `path` that the move drops,
+and why upstream dropped them. The check reads the record from the tree it
+validates, so a pull request can carry the record and the move together and pass:
+human review of that pull request is the guard, as for `descriptionReviewed`
+(ADR-0029).
+
+Each record stays on one line. A prune that leaves the repo with no entry drops it
+with the repo's other records, by line (ADR-0051).
 
 ## Considered options
 
@@ -39,5 +45,11 @@ upstream dropped them).
 
 ## Consequences
 
-- Once the pin moves past `from`, the record matches nothing. It is inert, and the
-  next edit of the file drops it.
+- The record covers every entry of the repo pinned at `from`, not one entry: the
+  review has to look at all of them.
+- Once no entry is pinned at `from`, the record can match nothing. `regenerate`
+  runs `gen-skills-tree.js` on every push to `main`, and it drops such a record, so
+  the record leaves in the regeneration that follows its move's merge.
+  `check-sha-history.js` runs before the generators in `validate.sh`, and pull
+  requests never run them, so the drop never hides the record from the move it
+  approves.

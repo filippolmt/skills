@@ -7,6 +7,9 @@ status: accepted
 Amends [ADR-0015](0015-an-upstream-removal-is-pruned-at-regeneration.md) and
 [ADR-0014](0014-each-source-repo-is-whole-or-curated.md).
 
+Amended by [ADR-0053](0053-a-checked-move-off-history-is-recorded.md): the repo's
+`historyReviewed` record leaves with it too.
+
 `Jeffallan/claude-skills` v0.5.x moved every skill from `skills/` to
 `plugin/skills/`. Regeneration pruned all ten entries, as ADR-0015 says it should.
 But the repo's ADR-0014 row and curation baseline stayed behind, and

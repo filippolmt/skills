@@ -219,8 +219,12 @@ For each external source repo (git-subdir or url entry) in `marketplace.json` (o
      Only then ask to confirm the downgrade/history change and any removals;
      approval of an update alone is not approval of these losses. After approval,
      re-pin the affected entries to the chosen tag and apply the agreed moves or
-     removals (see **Removing an entry**). An ahead/identical candidate can move
-     directly after verifying its paths and runtime closure.
+     removals (see **Removing an entry**), and record the move in
+     `historyReviewed` in `scripts/catalog-meta.json` as
+     `"<owner/repo>": { "from": <old sha>, "to": <new sha> }`, on one line, full
+     shas; `check-sha-history.js` fails the change without it (ADR-0053). An
+     ahead/identical candidate can move directly after verifying its paths and
+     runtime closure.
    - Bump each surviving entry to the SHA its `ref` now resolves to: a
      tag-pinned entry moves `ref` and `sha` together to the latest tag, keeping
      its tag series; a branch-pinned entry takes that branch's HEAD. (Renovate

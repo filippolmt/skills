@@ -151,13 +151,38 @@ function dropSourceRows(adr, repos) {
   return adr.split('\n').filter((line) => !repos.some((r) => line.startsWith(`| \`${r}\` |`))).join('\n');
 }
 
-// catalog-meta.json without the orphaned repos' group and curation baseline. Edited
-// as text, because its groups are one-line objects `formatLike` would unfold.
+// catalog-meta.json without the orphaned repos' group, curation baseline and
+// reviewed history move. Edited as text, because its groups are one-line objects
+// `formatLike` would unfold; a record keyed by repo must therefore fit on one line.
 function dropSourceMeta(meta, repos) {
   const out = meta.split('\n')
     .filter((line) => !repos.some((r) => line.includes(`"repo": "${r}"`) || line.trim().startsWith(`"${r}": `)))
     .join('\n')
     .replace(/,(\n\s*[}\]])/g, '$1');
+  JSON.parse(out);
+  return out;
+}
+
+// The `historyReviewed` repos whose record no entry is pinned at the `from` of any
+// more: the move it approved has merged or was dropped, so it can never match again
+// (ADR-0053). Regeneration runs on every push to `main`, so the record leaves with
+// the first one after its move merges.
+function spentReviews(reviewed, plugins) {
+  const pinned = new Set(plugins.filter(isExternal).map((e) => `${repoOf(e)}@${e.source.sha}`));
+  return Object.entries(reviewed || {}).filter(([repo, r]) => !pinned.has(`${repo}@${r.from}`)).map(([repo]) => repo);
+}
+
+// catalog-meta.json without those repos' `historyReviewed` lines. Edited as text,
+// like dropSourceMeta, and only inside that block: `curationBaseline` is keyed by
+// repo too.
+function dropReviews(meta, repos) {
+  const lines = meta.split('\n');
+  const start = lines.findIndex((line) => line.trim().startsWith('"historyReviewed": {'));
+  if (start < 0 || !repos.length) return meta;
+  let end = start + 1;
+  while (!lines[end].trim().startsWith('}')) end++;
+  const kept = lines.slice(start + 1, end).filter((line) => !repos.some((r) => line.trim().startsWith(`"${r}": `)));
+  const out = [...lines.slice(0, start + 1), ...kept, ...lines.slice(end)].join('\n').replace(/,(\n\s*[}\]])/g, '$1');
   JSON.parse(out);
   return out;
 }
@@ -465,6 +490,8 @@ module.exports = {
   orphanedSources,
   dropSourceRows,
   dropSourceMeta,
+  spentReviews,
+  dropReviews,
   formatLike,
   unresolved,
   build,
@@ -503,6 +530,16 @@ if (require.main === module) {
 
   const plugins = gone.length ? prune(text, gone) : catalog;
   if (gone.length) console.log(`pruned from the catalog, removed upstream:\n${goneList}`);
+
+  if (!check) {
+    const metaFile = path.join(root, 'scripts', 'catalog-meta.json');
+    const meta = fs.readFileSync(metaFile, 'utf8');
+    const spent = spentReviews(JSON.parse(meta).historyReviewed, plugins);
+    if (spent.length) {
+      fs.writeFileSync(metaFile, dropReviews(meta, spent));
+      console.log(`historyReviewed records no pin starts from any more, dropped:\n${spent.map((r) => `  ${r}`).join('\n')}`);
+    }
+  }
 
   const staging = fs.mkdtempSync(path.join(os.tmpdir(), 'skills-tree-out-'));
 

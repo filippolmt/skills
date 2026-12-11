@@ -21,14 +21,14 @@ test('only external entries on both sides move; a repo change is rehomed, not co
 test('behind and diverged fail, ahead and identical pass', async () => {
   const status = { b: 'ahead', c: 'identical', d: 'behind', e: 'diverged' };
   const moves = ['b', 'c', 'd', 'e'].map((to) => ({ name: `to-${to}`, repo: 'acme/skills', from: 'a', to }));
-  const errors = await historyErrors(moves, async (_repo, _from, to) => status[to]);
+  const errors = await historyErrors(moves, async (_repo, _from, to) => status[to], {});
   assert.deepEqual(errors, ['to-d (acme/skills): a -> d is behind', 'to-e (acme/skills): a -> e is diverged']);
 });
 
 test('entries sharing one move are compared once', async () => {
   let calls = 0;
   const moves = ['one', 'two'].map((name) => ({ name, repo: 'acme/skills', from: 'a', to: 'b' }));
-  await historyErrors(moves, async () => { calls++; return 'ahead'; });
+  await historyErrors(moves, async () => { calls++; return 'ahead'; }, {});
   assert.equal(calls, 1);
 });
 

@@ -51,14 +51,14 @@ async function compareStatus(api, repo, from, to) {
   }
 }
 
-const PASSES = ['ahead', 'identical'];
+const PASSING_STATUSES = ['ahead', 'identical'];
 
 // `compare` takes (repo, from, to) and resolves to GitHub's compare status. A repo
 // pinning several entries to one move is compared once. `reviewed` maps a repo to a
 // move a human checked, `{ from, to }` (ADR-0053): a move off the history of `from`
 // passes when its target is `to` or ahead of it, so a later bump before the merge
-// still passes. A record whose `from` is no longer pinned matches no move.
-async function historyErrors(moves, compare, reviewed = {}) {
+// still passes. Regeneration drops a record once no entry is pinned at its `from`.
+async function historyErrors(moves, compare, reviewed) {
   const statuses = new Map();
   const status = async (repo, from, to) => {
     const key = `${repo}@${from}...${to}`;
@@ -68,13 +68,13 @@ async function historyErrors(moves, compare, reviewed = {}) {
   const errors = [];
   for (const m of moves) {
     const moved = await status(m.repo, m.from, m.to);
-    if (PASSES.includes(moved)) continue;
-    const r = reviewed[m.repo];
+    if (PASSING_STATUSES.includes(moved)) continue;
+    const review = reviewed[m.repo];
     let error = `${m.name} (${m.repo}): ${m.from.slice(0, 7)} -> ${m.to.slice(0, 7)} is ${moved}`;
-    if (r && r.from === m.from) {
-      const fromReviewed = await status(m.repo, r.to, m.to);
-      if (PASSES.includes(fromReviewed)) continue;
-      error += `, and ${fromReviewed} from the reviewed ${r.to.slice(0, 7)}`;
+    if (review && review.from === m.from) {
+      const fromReviewed = await status(m.repo, review.to, m.to);
+      if (PASSING_STATUSES.includes(fromReviewed)) continue;
+      error += `, and ${fromReviewed} from the reviewed ${review.to.slice(0, 7)}`;
     }
     errors.push(error);
   }
@@ -91,7 +91,7 @@ if (require.main === module) {
     const { moves, rehomed } = movedPins(JSON.parse(baseText).plugins, readCatalog().plugins);
     for (const r of rehomed) console.log(`Note: ${r.name} moved from ${r.from} to ${r.to}; no history to compare, check its path by hand.`);
     const errors = await historyErrors(moves, (repo, from, to) => compareStatus(githubApi, repo, from, to),
-      readCatalogMeta().historyReviewed);
+      readCatalogMeta().historyReviewed || {});
     if (errors.length) {
       console.error('Pinned shas moved off their history; the next regeneration would prune what\n' +
         'upstream never removed. Check the new ref before merging (ADR-0041); once\n' +
