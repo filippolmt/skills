@@ -13,10 +13,10 @@ Arguments: `$ARGUMENTS`
 Default `name` to the skill folder's basename for a per-skill entry, or the
 upstream manifest's name for a whole-plugin entry. If Claude rejects that name as
 reserved, choose a descriptive catalog alias and report it; keep the upstream
-source unchanged. An alias renames the Claude plugin only: Codex and pi
-projections take the skill's frontmatter `name` (the `image-to-code-skill` entry
-projects as `image-to-code`), so `$<name>` prompts and cross-references keep
-working.
+source unchanged. The alias names the Claude plugin and the Codex package; the
+skill inside keeps its frontmatter `name` in every harness (the
+`image-to-code-skill` entry ships the skill `image-to-code`), so `$<name>`
+prompts and cross-references keep working.
 
 ## Fetches
 
