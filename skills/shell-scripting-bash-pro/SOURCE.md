@@ -1,5 +1,5 @@
 # Source
 
-- **Source**: https://github.com/wshobson/agents/tree/5f9deaac0f4162d47171d2ba67981ef7ddac9252/agents/bash-pro.md
+- **Source**: https://github.com/wshobson/agents/tree/f5d8faa5170b377dd9d4dacf3e16a7de6c4aef0f/agents/bash-pro.md
 - **Catalog entry**: `shell-scripting`
 - **Transformation**: Converted agent to a deterministic namespaced Agent Skill; relative links repointed at sibling skills or the upstream file.
