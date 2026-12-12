@@ -1547,7 +1547,7 @@
         "source": "url",
         "url": "https://github.com/elementalsouls/Claude-BugHunter",
         "ref": "main",
-        "sha": "552974dfb47a9bc7f2911be581e79cb48ef43130"
+        "sha": "131310e46cb5bdf015adadbfbe8284db72ca84dd"
       },
       "description": "Bug-bounty and authorized external red-team toolkit: vulnerability-class and framework hunting skills, enterprise identity and infrastructure assessment, recon/OSINT, triage, validation and report writing, plus slash commands that drive the engagement workflow.",
       "author": {
