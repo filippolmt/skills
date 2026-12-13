@@ -710,7 +710,7 @@
         "url": "https://github.com/antfu/skills",
         "path": "skills/nuxt",
         "ref": "main",
-        "sha": "4d26183aa3b91563455ad335ddaecd110711b59c"
+        "sha": "816b8d1a39fb785ebfc3a4f37fa0f3eab759e2eb"
       },
       "description": "Nuxt full-stack Vue framework with SSR, auto-imports, and file-based routing.",
       "author": {
