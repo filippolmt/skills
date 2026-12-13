@@ -1,5 +1,5 @@
 # Source
 
-- **Source**: https://github.com/cathrynlavery/diagram-design/tree/65ed6104138fe07f21a5dd044241b81fa58d91a3/commands/doctor.md
+- **Source**: https://github.com/cathrynlavery/diagram-design/tree/bf8074d0449c4a1a959053a9362a2de6feb064c2/commands/doctor.md
 - **Catalog entry**: `diagram-design`
 - **Transformation**: Converted command to a deterministic namespaced Agent Skill; relative links repointed at sibling skills or the upstream file.

@@ -2,7 +2,7 @@
 
 Vendored copy — **do not edit**. Regenerate with `node scripts/gen-skills-tree.js`.
 
-- **Upstream**: https://github.com/wshobson/agents/tree/f5d8faa5170b377dd9d4dacf3e16a7de6c4aef0f/plugins/api-scaffolding/skills/fastapi-templates
-- **Commit**: `f5d8faa5170b377dd9d4dacf3e16a7de6c4aef0f`
+- **Upstream**: https://github.com/wshobson/agents/tree/36715e2bc3094d584612ec4cf91d290bfb526ac8/plugins/api-scaffolding/skills/fastapi-templates
+- **Commit**: `36715e2bc3094d584612ec4cf91d290bfb526ac8`
 - **Licence**: `LICENSE`, copied beside this file
 - **Catalog entry**: `api-scaffolding` in `.claude-plugin/marketplace.json`
