@@ -1,6 +1,6 @@
 {
   "name": "flagship",
-  "version": "0.0.0+catalog.a1a43d22585a.81ac55c1698a",
+  "version": "0.0.0+catalog.26a7b484ceb2.3f4d36e09fe2",
   "description": "Build, debug, or review code that uses Cloudflare Flagship feature flags from Workers, OpenFeature SDKs, the evaluation API, or Wrangler.",
   "author": {
     "name": "Cloudflare",
