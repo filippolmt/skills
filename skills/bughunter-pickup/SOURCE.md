@@ -1,5 +1,5 @@
 # Source
 
-- **Source**: https://github.com/elementalsouls/Claude-BugHunter/tree/48b07c80a2cdf00e66ec542b1d292f3f4a2248fc/commands/pickup.md
+- **Source**: https://github.com/elementalsouls/Claude-BugHunter/tree/3ee03991e41ce4b38e2219fe9969d8da62c5631b/commands/pickup.md
 - **Catalog entry**: `bughunter`
 - **Transformation**: Converted command to a deterministic namespaced Agent Skill; relative links repointed at sibling skills or the upstream file.
