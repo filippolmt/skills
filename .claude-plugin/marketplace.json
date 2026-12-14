@@ -725,7 +725,7 @@
         "url": "https://github.com/mcollina/skills",
         "path": "skills/fastify",
         "ref": "main",
-        "sha": "8d7987af40889c796541ac44b44864cb27de83a8"
+        "sha": "3a0074d0e7b404a57990e9270bf4ddbe787823fb"
       },
       "description": "Guides development of Fastify Node.js backend servers and REST APIs using TypeScript or JavaScript.",
       "author": {
