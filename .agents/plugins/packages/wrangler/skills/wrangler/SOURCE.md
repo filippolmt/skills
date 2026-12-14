@@ -2,7 +2,7 @@
 
 Vendored copy — **do not edit**. Regenerate with `node scripts/gen-skills-tree.js`.
 
-- **Upstream**: https://github.com/cloudflare/skills/tree/a1a43d22585ad23bc4e51dc45dd70be030315939/skills/wrangler
-- **Commit**: `a1a43d22585ad23bc4e51dc45dd70be030315939`
+- **Upstream**: https://github.com/cloudflare/skills/tree/26a7b484ceb2a820a38febe110d190e8cefc7913/skills/wrangler
+- **Commit**: `26a7b484ceb2a820a38febe110d190e8cefc7913`
 - **Licence**: `LICENSE`, copied beside this file
 - **Catalog entry**: `wrangler` in `.claude-plugin/marketplace.json`

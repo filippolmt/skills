@@ -2,7 +2,7 @@
 
 Vendored copy — **do not edit**. Regenerate with `node scripts/gen-skills-tree.js`.
 
-- **Upstream**: https://github.com/wshobson/agents/tree/36715e2bc3094d584612ec4cf91d290bfb526ac8/plugins/developer-essentials/skills/code-review-excellence
-- **Commit**: `36715e2bc3094d584612ec4cf91d290bfb526ac8`
+- **Upstream**: https://github.com/wshobson/agents/tree/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/developer-essentials/skills/code-review-excellence
+- **Commit**: `ec7a90c03fcb6a453bf79e14de611b23d04c1c53`
 - **Licence**: `LICENSE`, copied beside this file
 - **Catalog entry**: `developer-essentials` in `.claude-plugin/marketplace.json`

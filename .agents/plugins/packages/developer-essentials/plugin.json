@@ -1,6 +1,6 @@
 {
   "name": "developer-essentials",
-  "version": "0.0.0+catalog.36715e2bc309.abff3febae99",
+  "version": "0.0.0+catalog.ec7a90c03fcb.6e1a72dbf7bd",
   "description": "Everyday engineering practice: monorepo-architect agent plus the auth-implementation-patterns, bazel-build-optimization, code-review-excellence, debugging-strategies, e2e-testing-patterns, error-handling-patterns, git-advanced-workflows, monorepo-management, nx-workspace-patterns, sql-optimization-patterns, and turborepo-caching skills.",
   "author": {
     "name": "Seth Hobson",

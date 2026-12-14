@@ -1,6 +1,6 @@
 {
   "name": "k2",
-  "version": "0.0.0+catalog.a1a43d22585a.5b58a7162995",
+  "version": "0.0.0+catalog.26a7b484ceb2.89c3f1b7dc42",
   "description": "Build and troubleshoot Cloudflare K2 or K2 Streams durable logs.",
   "author": {
     "name": "Cloudflare",
