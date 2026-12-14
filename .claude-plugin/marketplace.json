@@ -1399,7 +1399,7 @@
         "url": "https://github.com/cloudflare/security-audit-skill",
         "path": "skills/security-audit",
         "ref": "main",
-        "sha": "b76cf16b6b6b9d386f37ca15dbc8b4d292c9a7f6"
+        "sha": "15939b9ecd55c2dcf402c1fb053d370ac94da467"
       },
       "description": "Security guidance and vulnerability review for codebases, APIs, services, CLI tools, libraries, and daemons. Use for security questions, focused reviews, vulnerability research, security audits, or pen tests. Run the complete workflow only for explicit codebase audit or pen-test requests, full/comprehensive/end-to-end reviews, or requested report artifacts.",
       "author": {
