@@ -2,7 +2,7 @@
 
 Vendored copy — **do not edit**. Regenerate with `node scripts/gen-skills-tree.js`.
 
-- **Upstream**: https://github.com/pbakaus/impeccable/tree/246123e2cff965b81ae1faafcacd793fb3fea470/plugin/skills/impeccable
-- **Commit**: `246123e2cff965b81ae1faafcacd793fb3fea470`
+- **Upstream**: https://github.com/pbakaus/impeccable/tree/df119e726bdb4cb2d3a86a9c45b91eaaaabb5135/plugin/skills/impeccable
+- **Commit**: `df119e726bdb4cb2d3a86a9c45b91eaaaabb5135`
 - **Licence**: `LICENSE`, copied beside this file
 - **Catalog entry**: `impeccable` in `.claude-plugin/marketplace.json`
