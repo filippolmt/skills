@@ -2,7 +2,7 @@
 
 Vendored copy — **do not edit**. Regenerate with `node scripts/gen-skills-tree.js`.
 
-- **Upstream**: https://github.com/cloudflare/skills/tree/26a7b484ceb2a820a38febe110d190e8cefc7913/skills/sandbox-stable
-- **Commit**: `26a7b484ceb2a820a38febe110d190e8cefc7913`
+- **Upstream**: https://github.com/cloudflare/skills/tree/8ebf273daf72906e3f9b2cef5ec3c3e3e3fe7d96/skills/sandbox-stable
+- **Commit**: `8ebf273daf72906e3f9b2cef5ec3c3e3e3fe7d96`
 - **Licence**: `LICENSE`, copied beside this file
 - **Catalog entry**: `sandbox-stable` in `.claude-plugin/marketplace.json`

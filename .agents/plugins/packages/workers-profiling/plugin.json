@@ -1,6 +1,6 @@
 {
   "name": "workers-profiling",
-  "version": "0.0.0+catalog.26a7b484ceb2.ea08027e3045",
+  "version": "0.0.0+catalog.8ebf273daf72.15a53307fb86",
   "description": "Profile or debug CPU usage and memory allocation in deployed Cloudflare Workers and Durable Objects.",
   "author": {
     "name": "Cloudflare",

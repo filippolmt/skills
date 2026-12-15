@@ -1,6 +1,6 @@
 {
   "name": "print3d",
-  "version": "0.11.25+catalog.1166020ba4ae.38c80bd0eb93",
+  "version": "0.11.30+catalog.5ee29e3b846a.7a9bd54d4b11",
   "description": "Slices an .stl, .3mf or .obj into G-code with OrcaSlicer and, for a Bambu Lab printer, hands it to Bambu's own app.",
   "author": {
     "name": "Thompson Labs LLC",

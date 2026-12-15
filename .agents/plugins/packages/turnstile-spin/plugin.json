@@ -1,6 +1,6 @@
 {
   "name": "turnstile-spin",
-  "version": "0.0.0+catalog.26a7b484ceb2.85fabf93fdb3",
+  "version": "0.0.0+catalog.8ebf273daf72.4aa3a4bbc421",
   "description": "Set up, repair, or migrate to Cloudflare Turnstile bot verification in an existing frontend and backend, including server-side Siteverify.",
   "author": {
     "name": "Cloudflare",

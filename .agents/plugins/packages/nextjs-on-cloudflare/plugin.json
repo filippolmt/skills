@@ -1,6 +1,6 @@
 {
   "name": "nextjs-on-cloudflare",
-  "version": "0.0.0+catalog.26a7b484ceb2.e6425bef768c",
+  "version": "0.0.0+catalog.8ebf273daf72.3b7e7ee1c46a",
   "description": "Build, migrate, and deploy Next.js apps on Cloudflare Workers with vinext.",
   "author": {
     "name": "Cloudflare",

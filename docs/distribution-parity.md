@@ -242,6 +242,7 @@ Every catalog artifact has one target outcome. The generated Codex and pi projec
 | `bughunter` | `skill:skills/enterprise-vpn-attack/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
 | `bughunter` | `skill:skills/evidence-hygiene/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
 | `bughunter` | `skill:skills/exploit-completion/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
+| `bughunter` | `skill:skills/exploit-research/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
 | `bughunter` | `skill:skills/hunt-api-misconfig/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
 | `bughunter` | `skill:skills/hunt-aspnet/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
 | `bughunter` | `skill:skills/hunt-ato/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
