@@ -1604,8 +1604,8 @@
         "source": "git-subdir",
         "url": "https://github.com/earthtojake/text-to-cad",
         "path": "skills/cad",
-        "ref": "v0.11.25",
-        "sha": "1166020ba4ae34332d0613fe488c00f4f319f76c"
+        "ref": "v0.11.30",
+        "sha": "5ee29e3b846ac38c213a012f77926c92edc8de8a"
       },
       "description": "Designs and edits 3D CAD (parametric parts, assemblies, mechanisms and 2D cut profiles) as build123d Python shown live in the text-to-cad viewer, with export, conversion and manufacturability checks.",
       "author": {
@@ -1619,8 +1619,8 @@
         "source": "git-subdir",
         "url": "https://github.com/earthtojake/text-to-cad",
         "path": "skills/engineering-drawing",
-        "ref": "v0.11.25",
-        "sha": "1166020ba4ae34332d0613fe488c00f4f319f76c"
+        "ref": "v0.11.30",
+        "sha": "5ee29e3b846ac38c213a012f77926c92edc8de8a"
       },
       "description": "Makes a PDF engineering drawing of a part, projected from its 3D geometry, with dimensioned orthographic views, hole callouts, notes and a title block.",
       "author": {
@@ -1634,8 +1634,8 @@
         "source": "git-subdir",
         "url": "https://github.com/earthtojake/text-to-cad",
         "path": "skills/fea",
-        "ref": "v0.11.25",
-        "sha": "1166020ba4ae34332d0613fe488c00f4f319f76c"
+        "ref": "v0.11.30",
+        "sha": "5ee29e3b846ac38c213a012f77926c92edc8de8a"
       },
       "description": "Checks whether a part or an assembly of bonded parts is strong enough under static loads with a linear stress study (FEA), reporting peak stress, safety factor and deflection.",
       "author": {
@@ -1649,8 +1649,8 @@
         "source": "git-subdir",
         "url": "https://github.com/earthtojake/text-to-cad",
         "path": "skills/implicits",
-        "ref": "v0.11.25",
-        "sha": "1166020ba4ae34332d0613fe488c00f4f319f76c"
+        "ref": "v0.11.30",
+        "sha": "5ee29e3b846ac38c213a012f77926c92edc8de8a"
       },
       "description": "Designs implicit (signed-distance field) models and shows them live in the text-to-cad viewer, with sliders for their parameters.",
       "author": {
@@ -1664,8 +1664,8 @@
         "source": "git-subdir",
         "url": "https://github.com/earthtojake/text-to-cad",
         "path": "skills/pcb",
-        "ref": "v0.11.25",
-        "sha": "1166020ba4ae34332d0613fe488c00f4f319f76c"
+        "ref": "v0.11.30",
+        "sha": "5ee29e3b846ac38c213a012f77926c92edc8de8a"
       },
       "description": "Designs, edits and reviews KiCad circuit boards and schematics: parts and nets, placement and routing, ERC and DRC, pre-order review and fabrication outputs.",
       "author": {
@@ -1679,8 +1679,8 @@
         "source": "git-subdir",
         "url": "https://github.com/earthtojake/text-to-cad",
         "path": "skills/print3d",
-        "ref": "v0.11.25",
-        "sha": "1166020ba4ae34332d0613fe488c00f4f319f76c"
+        "ref": "v0.11.30",
+        "sha": "5ee29e3b846ac38c213a012f77926c92edc8de8a"
       },
       "description": "Slices an .stl, .3mf or .obj into G-code with OrcaSlicer and, for a Bambu Lab printer, hands it to Bambu's own app.",
       "author": {
@@ -1694,8 +1694,8 @@
         "source": "git-subdir",
         "url": "https://github.com/earthtojake/text-to-cad",
         "path": "skills/render",
-        "ref": "v0.11.25",
-        "sha": "1166020ba4ae34332d0613fe488c00f4f319f76c"
+        "ref": "v0.11.30",
+        "sha": "5ee29e3b846ac38c213a012f77926c92edc8de8a"
       },
       "description": "Renders photoreal images and videos of a text-to-cad model, a STEP or an xbf with Blender: hero shots, turntables and films of a model's motion.",
       "author": {
@@ -1709,8 +1709,8 @@
         "source": "git-subdir",
         "url": "https://github.com/earthtojake/text-to-cad",
         "path": "skills/robot-simulation",
-        "ref": "v0.11.25",
-        "sha": "1166020ba4ae34332d0613fe488c00f4f319f76c"
+        "ref": "v0.11.30",
+        "sha": "5ee29e3b846ac38c213a012f77926c92edc8de8a"
       },
       "description": "Writes and reviews robot and world descriptions (URDF, SRDF, MJCF) for ROS, MoveIt and MuJoCo, generated from a CAD model's joints or written by hand; it runs no simulation itself.",
       "author": {
@@ -1724,8 +1724,8 @@
         "source": "git-subdir",
         "url": "https://github.com/earthtojake/text-to-cad",
         "path": "skills/sendcutsend",
-        "ref": "v0.11.25",
-        "sha": "1166020ba4ae34332d0613fe488c00f4f319f76c"
+        "ref": "v0.11.30",
+        "sha": "5ee29e3b846ac38c213a012f77926c92edc8de8a"
       },
       "description": "Checks DXF and STEP files against SendCutSend.com's ordering guide, catalog and specs before an order.",
       "author": {
