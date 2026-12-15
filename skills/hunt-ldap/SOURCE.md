@@ -2,7 +2,7 @@
 
 Vendored copy — **do not edit**. Regenerate with `node scripts/gen-skills-tree.js`.
 
-- **Upstream**: https://github.com/elementalsouls/Claude-BugHunter/tree/1689841c88539862e90c909c617c6be8bcfe57c8/skills/hunt-ldap
-- **Commit**: `1689841c88539862e90c909c617c6be8bcfe57c8`
+- **Upstream**: https://github.com/elementalsouls/Claude-BugHunter/tree/eea65a76fed0978c170a725c2f427120ab4a8681/skills/hunt-ldap
+- **Commit**: `eea65a76fed0978c170a725c2f427120ab4a8681`
 - **Licence**: `LICENSE`, `LICENSE-CONTENT`, copied beside this file
 - **Catalog entry**: `bughunter` in `.claude-plugin/marketplace.json`

@@ -1,5 +1,5 @@
 # Source
 
-- **Source**: https://github.com/elementalsouls/Claude-BugHunter/tree/1689841c88539862e90c909c617c6be8bcfe57c8/commands/surface.md
+- **Source**: https://github.com/elementalsouls/Claude-BugHunter/tree/eea65a76fed0978c170a725c2f427120ab4a8681/commands/surface.md
 - **Catalog entry**: `bughunter`
 - **Transformation**: Converted command to a deterministic namespaced Agent Skill; relative links repointed at sibling skills or the upstream file.

@@ -1,6 +1,6 @@
 {
   "name": "cloudflare-app-bootstrap",
-  "version": "0.0.0+catalog.26a7b484ceb2.b9d8b501f358",
+  "version": "0.0.0+catalog.8ebf273daf72.2c7995116960",
   "description": "Get a Cloudflare Workers app to a working local request by connecting its bindings, secrets, and initial data, then verifying real application behavior.",
   "author": {
     "name": "Cloudflare",

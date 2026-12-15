@@ -1,6 +1,6 @@
 {
   "name": "cloudflare-email-service",
-  "version": "0.0.0+catalog.26a7b484ceb2.7f55ebb757da",
+  "version": "0.0.0+catalog.8ebf273daf72.9de91d64613c",
   "description": "Send and receive transactional emails with Cloudflare Email Service (Email Sending + Email Routing).",
   "author": {
     "name": "Cloudflare",
