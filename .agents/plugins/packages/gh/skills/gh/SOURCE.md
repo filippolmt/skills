@@ -2,7 +2,7 @@
 
 Vendored copy — **do not edit**. Regenerate with `node scripts/gen-skills-tree.js`.
 
-- **Upstream**: https://github.com/cli/cli/tree/402901daf95f1035868ff9b3ca73ed4e5a9c9e5c/skills/gh
-- **Commit**: `402901daf95f1035868ff9b3ca73ed4e5a9c9e5c`
+- **Upstream**: https://github.com/cli/cli/tree/2f28d66fec4786d7e0fe6e549407932b73435b81/skills/gh
+- **Commit**: `2f28d66fec4786d7e0fe6e549407932b73435b81`
 - **Licence**: `LICENSE`, copied beside this file
 - **Catalog entry**: `gh` in `.claude-plugin/marketplace.json`
