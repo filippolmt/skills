@@ -1589,8 +1589,8 @@
         "source": "git-subdir",
         "url": "https://github.com/cli/cli",
         "path": "skills/gh",
-        "ref": "v2.107.0",
-        "sha": "402901daf95f1035868ff9b3ca73ed4e5a9c9e5c"
+        "ref": "v2.108.0",
+        "sha": "2f28d66fec4786d7e0fe6e549407932b73435b81"
       },
       "description": "Patterns for invoking the GitHub CLI (gh) from agents: structured output, pagination, repo targeting, search vs list, and the gh api fallback.",
       "author": {
