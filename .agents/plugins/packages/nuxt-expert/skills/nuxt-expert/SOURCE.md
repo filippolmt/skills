@@ -2,7 +2,7 @@
 
 Vendored copy — **do not edit**. Regenerate with `node scripts/gen-skills-tree.js`.
 
-- **Upstream**: https://github.com/Jeffallan/claude-skills/tree/c2ab1d07c2fff462407b0ef85423a5422a176f94/plugin/skills/nuxt-expert
-- **Commit**: `c2ab1d07c2fff462407b0ef85423a5422a176f94`
+- **Upstream**: https://github.com/Jeffallan/claude-skills/tree/1baa9a2c0193cbaf955a175e8415380d41f3803e/plugin/skills/nuxt-expert
+- **Commit**: `1baa9a2c0193cbaf955a175e8415380d41f3803e`
 - **Licence**: `LICENSE`, copied beside this file
 - **Catalog entry**: `nuxt-expert` in `.claude-plugin/marketplace.json`

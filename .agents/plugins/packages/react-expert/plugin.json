@@ -1,6 +1,6 @@
 {
   "name": "react-expert",
-  "version": "0.5.4+catalog.c2ab1d07c2ff.65ea6b5e5dc9",
+  "version": "0.6.1+catalog.1baa9a2c0193.10b70cec00f1",
   "description": "Use when building React 18+ applications in .jsx or .tsx files, Next.js App Router projects, or create-react-app setups.",
   "author": {
     "name": "jeffallan",

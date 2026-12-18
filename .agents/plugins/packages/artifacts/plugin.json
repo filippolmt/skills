@@ -1,6 +1,6 @@
 {
   "name": "artifacts",
-  "version": "0.0.0+catalog.8ebf273daf72.b014b23f2577",
+  "version": "0.0.0+catalog.632f781b4a1f.8cea85ec41c6",
   "description": "Build, debug, or review code that uses Cloudflare Artifacts, Git-compatible versioned storage, from Workers, the REST API, or Git clients.",
   "author": {
     "name": "Cloudflare",

@@ -1,6 +1,6 @@
 {
   "name": "code-documenter",
-  "version": "0.5.4+catalog.c2ab1d07c2ff.3515a6750599",
+  "version": "0.6.1+catalog.1baa9a2c0193.a0619dc43596",
   "description": "Generates, formats, and validates technical documentation — including docstrings, OpenAPI/Swagger specs, JSDoc annotations, doc portals, and user guides.",
   "author": {
     "name": "jeffallan",

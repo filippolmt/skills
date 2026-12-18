@@ -1,6 +1,6 @@
 {
   "name": "kubernetes-specialist",
-  "version": "0.5.4+catalog.c2ab1d07c2ff.c5f2b2e47ff4",
+  "version": "0.6.1+catalog.1baa9a2c0193.aaaab0a1e6e8",
   "description": "Use when deploying or managing Kubernetes workloads.",
   "author": {
     "name": "jeffallan",

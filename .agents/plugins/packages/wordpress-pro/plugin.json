@@ -1,6 +1,6 @@
 {
   "name": "wordpress-pro",
-  "version": "0.5.4+catalog.c2ab1d07c2ff.727217e877fd",
+  "version": "0.6.1+catalog.1baa9a2c0193.1e55a1b7e137",
   "description": "Develops custom WordPress themes and plugins, creates and registers Gutenberg blocks and block patterns, configures WooCommerce stores, implements WordPress REST API endpoints, applies security hardening, and optimizes performance through caching and query tuning.",
   "author": {
     "name": "jeffallan",
