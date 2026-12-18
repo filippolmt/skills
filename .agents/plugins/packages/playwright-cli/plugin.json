@@ -1,6 +1,6 @@
 {
   "name": "playwright-cli",
-  "version": "0.1.26+catalog.9d4d8e9a9070.cb64bbfb2732",
+  "version": "0.1.27+catalog.d699ce8a1bab.93de4bcce5ca",
   "description": "Automate browser interactions, test web pages and work with Playwright tests through the playwright-cli command.",
   "author": {
     "name": "Microsoft Corporation",

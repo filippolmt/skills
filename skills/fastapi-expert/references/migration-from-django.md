@@ -792,7 +792,7 @@ async def test_list_posts(client, auth_headers, db_session):
 
 Run Django and FastAPI side-by-side, migrating endpoints incrementally.
 
-```python
+```nginx
 # Nginx routing config
 location /api/v2/ {
     proxy_pass http://fastapi:8000;
@@ -961,7 +961,7 @@ async def create_user(user: UserCreate, db: AsyncSession):
 ## Cross-Reference
 
 For comprehensive migration strategies and modernization patterns:
-- **Legacy Modernizer**: `../legacy-modernizer/references/migration-strategies.md`
+- **Legacy Modernizer**: `../../legacy-modernizer/references/migration-strategies.md`
   - Strangler pattern implementation
   - Feature flag strategies
   - Rollback procedures

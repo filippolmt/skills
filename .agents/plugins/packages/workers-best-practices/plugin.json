@@ -1,6 +1,6 @@
 {
   "name": "workers-best-practices",
-  "version": "0.0.0+catalog.8ebf273daf72.57a7fc794625",
+  "version": "0.0.0+catalog.632f781b4a1f.1c169651e6dd",
   "description": "Review and author Cloudflare Workers code against production best practices and common anti-patterns.",
   "author": {
     "name": "Cloudflare",
