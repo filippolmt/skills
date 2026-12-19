@@ -2,7 +2,7 @@
 
 Vendored copy — **do not edit**. Regenerate with `node scripts/gen-skills-tree.js`.
 
-- **Upstream**: https://github.com/Jeffallan/claude-skills/tree/1baa9a2c0193cbaf955a175e8415380d41f3803e/plugin/skills/react-expert
-- **Commit**: `1baa9a2c0193cbaf955a175e8415380d41f3803e`
+- **Upstream**: https://github.com/Jeffallan/claude-skills/tree/423e1cf8ef44014d91bcb562fa8743d20bcf891a/plugin/skills/react-expert
+- **Commit**: `423e1cf8ef44014d91bcb562fa8743d20bcf891a`
 - **Licence**: `LICENSE`, copied beside this file
 - **Catalog entry**: `react-expert` in `.claude-plugin/marketplace.json`

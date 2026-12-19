@@ -1,6 +1,6 @@
 {
   "name": "flask-expert",
-  "version": "0.6.1+catalog.1baa9a2c0193.65ec9d89cf0b",
+  "version": "0.6.2+catalog.423e1cf8ef44.7df5fd1e4878",
   "description": "Builds, modernizes and audits Flask 3.x applications: application factories and blueprints, Flask-SQLAlchemy models and migrations, validated JSON APIs, auth, pytest fixtures and production deployment.",
   "author": {
     "name": "jeffallan and Saifullah1999Pk",
