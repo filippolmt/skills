@@ -110,7 +110,7 @@ and a stale row would silently exclude a later skill reusing its name.
 | `mvanhorn/cli-printing-press` | `printing-press-retro` | Files findings for the Press's maintainers |
 | `mvanhorn/cli-printing-press` | `verify-printing-press` | For the Press's maintainers: builds the Press from its own repo and prints its golden test fixture |
 | `tt-a1i/archify` | `archify-review` | For archify's maintainers: triages its issues and links its `REVIEWING.md` by relative path |
-| `cloudflare/skills` | `programmable-flow-protection` | Writes Programmable Flow Protection programs, C compiled to eBPF that filters UDP packets for Magic Transit: a Cloudflare network product this catalog has no use for |
+| `cloudflare/skills` | `programmable-flow-protection` | Writes Programmable Flow Protection programs, C compiled to eBPF that filters UDP packets for Magic Transit: network filtering, not application development |
 | `cloudflare/security-audit-skill` | `bench/audit-variants/*` | Benchmark variants of `security-audit` that upstream's `bench/` harness runs beside the skill; the skill itself is already an entry |
 | `hashicorp/agent-skills` | `azure-verified-modules`, `refactor-module`, `terraform-policy`, `terraform-search-import`, `terraform-stacks`, `terraform-style-guide`, `terraform-test` | For writing Terraform configuration, not providers; `terraform-skill` already covers that ground |
 | `hashicorp/agent-skills` | `packer/*/skills/*` | Packer image building, outside the provider-development pick |

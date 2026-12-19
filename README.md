@@ -574,7 +574,7 @@ Snapshot of the catalog — the source of truth is
 
 | Skill | What it does |
 |---|---|
-| `archify` | Create validated architecture, workflow, sequence, data-flow, lifecycle/state, ERD, class, tree, timeline, and waterfall diagrams as explorable standalone HTML with image/SVG/WebM export and an optional guided video; a one-page explainer that answers a question with diagrams and charts, offered briefly by default and made on request; or a source-backed Code Analysis of a local repository's architecture health, coupling and refactoring scope. Accept plain-language requirements, pasted Mermaid input, or repository evidence when the diagram must reflect real code. |
+| `archify` | Create validated architecture, workflow, sequence, data-flow, state, ERD, class, tree, timeline, and waterfall diagrams as explorable standalone HTML with image/SVG/WebM export and guided video, one-page explainers made on request, and a source-backed Code Analysis of a repository's architecture health. |
 
 ### [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) — editorial diagram system
 
@@ -586,7 +586,7 @@ Snapshot of the catalog — the source of truth is
 
 | Skill | What it does |
 |---|---|
-| `security-audit` | Security guidance and vulnerability review for codebases, APIs, services, CLI tools, libraries, and daemons. Use for security questions, focused reviews, vulnerability research, security audits, pen tests, or the security review of one change (a diff, branch, or pull request, in a session or in CI). Run a full audit only for explicit codebase audit or pen-test requests, full/comprehensive/end-to-end reviews, or requested report artifacts. |
+| `security-audit` | Security guidance and vulnerability review for codebases, APIs, services, CLI tools, libraries, and daemons, from the review of one change (a diff, branch, merge request, or pull request, in a session or in CI) to a full audit or pen test on explicit request. |
 
 ### [AgriciDaniel/claude-seo](https://github.com/AgriciDaniel/claude-seo) — SEO analysis & AI search readiness
 
