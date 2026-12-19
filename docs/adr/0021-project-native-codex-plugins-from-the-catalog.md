@@ -126,8 +126,8 @@ README tells users how to remove stale installed Codex copies.
 
 **Testing follows the package shapes.** Fast tests cover inventory, closure,
 conversion, rendering, collision detection and fingerprints. Every generated file
-is validated. A path-filtered integration job installs a pinned minimum Codex CLI
-into an isolated home, registers the local marketplace, and exercises a simple
+is validated. A path-scoped integration job (a scope step on pull requests,
+ADR-0054) installs a pinned minimum Codex CLI into an isolated home, registers the local marketplace, and exercises a simple
 skills-only package, a multi-artifact package, a bundle, each adaptation class and
 hook trust/behavior. Complete static coverage applies to every entry; repetitive
 model invocation for every unchanged skills-only package does not.
