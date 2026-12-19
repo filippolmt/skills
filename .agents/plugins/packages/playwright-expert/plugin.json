@@ -1,6 +1,6 @@
 {
   "name": "playwright-expert",
-  "version": "0.6.1+catalog.1baa9a2c0193.d1edc1c9b5f8",
+  "version": "0.6.2+catalog.423e1cf8ef44.2e79f4ee5bb5",
   "description": "Use when writing E2E tests with Playwright, setting up test infrastructure, or debugging flaky browser tests.",
   "author": {
     "name": "jeffallan",

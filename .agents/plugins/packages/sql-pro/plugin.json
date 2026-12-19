@@ -1,6 +1,6 @@
 {
   "name": "sql-pro",
-  "version": "0.6.1+catalog.1baa9a2c0193.10f98bd22b55",
+  "version": "0.6.2+catalog.423e1cf8ef44.47f1bd2303bc",
   "description": "Optimizes SQL queries, designs database schemas, and troubleshoots performance issues.",
   "author": {
     "name": "jeffallan",

@@ -1,6 +1,6 @@
 {
   "name": "cli-developer",
-  "version": "0.6.1+catalog.1baa9a2c0193.7dce65e3882c",
+  "version": "0.6.2+catalog.423e1cf8ef44.5d844624580b",
   "description": "Use when building CLI tools, implementing argument parsing, or adding interactive prompts.",
   "author": {
     "name": "jeffallan",
