@@ -1,27 +1,9 @@
 name: codex-integration
 
 on:
+  # Every pull request runs, so branch protection can require this check;
+  # the scope step skips the smoke when nothing it covers changed (ADR-0054).
   pull_request:
-    paths:
-      - .agents/plugins/**
-      - .claude-plugin/marketplace.json
-      - .github/workflows/codex-integration.yml
-      - LICENSE
-      - plugins/**
-      - overlays/**
-      - shared/**
-      - scripts/catalog.js
-      - scripts/distribution-meta.json
-      - scripts/distribution.js
-      - scripts/gen-codex.js
-      - scripts/gen-distribution.js
-      - scripts/gen-skills-tree.js
-      - scripts/portable-artifacts.js
-      - scripts/test-codex-hooks.mjs
-      - scripts/test-codex-marketplace.sh
-      - scripts/codex-smoke-warnings.js
-      - scripts/prefetch-impeccable-engine.sh
-      - skills/**
   push:
     branches: [main]
     paths:
@@ -39,23 +21,40 @@ on:
       - scripts/gen-distribution.js
       - scripts/gen-skills-tree.js
       - scripts/portable-artifacts.js
+      - scripts/smoke-scope.js
       - scripts/test-codex-hooks.mjs
       - scripts/test-codex-marketplace.sh
       - scripts/codex-smoke-warnings.js
       - scripts/prefetch-impeccable-engine.sh
       - skills/**
 
+permissions:
+  contents: read
+  pull-requests: read
+
 jobs:
   marketplace:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Decide whether this change touches what the smoke covers
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != pull_request ]; then echo run=true >> "$GITHUB_OUTPUT"; exit 0; fi
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/changed"
+          node scripts/smoke-scope.js .github/workflows/codex-integration.yml < "$RUNNER_TEMP/changed" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v7
+        if: steps.scope.outputs.run == 'true'
         with:
           node-version: 26
       - name: Install the tested Codex CLI
+        if: steps.scope.outputs.run == 'true'
         run: npm install --global @openai/codex@0.179.0
       - name: Materialize Codex packages for this revision
+        if: steps.scope.outputs.run == 'true'
         run: |
           node scripts/gen-skills-tree.js
           node scripts/gen-distribution.js
@@ -63,9 +62,11 @@ jobs:
       # github.com's release download route for pbakaus/impeccable returned 504 for
       # minutes at a time (2026-11-09); download the pinned engine once per version.
       - name: Cache the impeccable engine the hook smoke runs
+        if: steps.scope.outputs.run == 'true'
         uses: actions/cache@v6
         with:
           path: ~/.impeccable/bin
           key: impeccable-engine-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.agents/plugins/packages/impeccable/skills/impeccable/scripts/VERSION', '.agents/plugins/packages/impeccable/skills/impeccable/scripts/engine-checksums.txt') }}
       - name: Install every generated plugin and check lifecycle in an isolated Codex home
+        if: steps.scope.outputs.run == 'true'
         run: bash scripts/test-codex-marketplace.sh
