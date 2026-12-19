@@ -270,8 +270,8 @@ function vendorSkill(source, out, name, overlays, origin) {
     try {
       git(out, 'apply', patch);
     } catch (err) {
-      throw new Error(`overlays/${name}.patch no longer applies to ${entry} at ${sha}: rebase it on the new upstream, `
-        + 'or delete it if upstream dropped the lines it rewrites, and update any ADR that names it (overlays/README.md).\n'
+      throw new Error(`${path.relative(root, patch)} no longer applies to ${entry} at ${sha}: rebase it on the new upstream, `
+        + 'or delete it if upstream dropped the lines it rewrites (overlays/README.md).\n'
         + String(err.stderr || err.message).trim());
     }
   }

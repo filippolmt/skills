@@ -406,7 +406,7 @@ test('verification applies overlays without changing upstream or committed proje
     const changed = treeFingerprint(repo);
     // The drift error names the overlay, the entry and the fix, and keeps git's own reason.
     assert.throws(() => verifyFromInventory(plugins, inventory, { overlays }),
-      /overlays\/core\.patch no longer applies to external at \S+: rebase it .*or delete it[\s\S]*patch does not apply/);
+      /core\.patch no longer applies to external at \S+: rebase it .*or delete it .*overlays\/README\.md[\s\S]*patch does not apply/);
     assert.equal(treeFingerprint(repo), changed);
     assert.equal(treeFingerprint(path.join(__dirname, '..', 'skills')), committed);
   } finally {
@@ -547,4 +547,21 @@ test('converted names are rejected before destination writes', () => {
     assert.throws(() => buildFromInventory(dest, plugins, inventory), /invalid skill name/);
     assert.deepEqual(fs.readdirSync(dest), []);
   });
+});
+
+// --verify-paths builds from the inventory: its collision names both inventory keys.
+test('verification throws on two inventory skills with one name, naming both keys', () => {
+  const repo = fakeRepo({ LICENSE: 'MIT', 'a/SKILL.md': skill('dup'), 'b/skills/dup/SKILL.md': skill('dup') });
+  const plugins = [entry('one', 'a'), entry('two', 'b')];
+  const inventory = [
+    { name: 'one', sourceRoot: path.join(repo, 'a'), repoRoot: repo, artifacts: [{ kind: 'skill', path: 'SKILL.md', id: 'skill:SKILL.md' }] },
+    { name: 'two', sourceRoot: path.join(repo, 'b'), repoRoot: repo,
+      artifacts: [{ kind: 'skill', path: 'skills/dup/SKILL.md', id: 'skill:skills/dup/SKILL.md' }] },
+  ];
+  try {
+    assert.throws(() => verifyFromInventory(plugins, inventory, {}),
+      /skill name 'dup' comes from both one\/skill:SKILL\.md and two\/skill:skills\/dup\/SKILL\.md: .*scripts\/distribution-meta\.json/);
+  } finally {
+    fs.rmSync(repo, { recursive: true, force: true });
+  }
 });

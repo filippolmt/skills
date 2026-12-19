@@ -47,6 +47,7 @@
   ],
   "packageRules": [
     {
+      "description": "Branch-pinned entries. Assigned only when its checks fail (Renovate's assignAutomerge default), so an assignment means a red PR; a rule that never automerges carries no assignees.",
       "matchManagers": [
         "custom.regex"
       ],
@@ -59,6 +60,7 @@
       "automergeStrategy": "squash"
     },
     {
+      "description": "Tag-pinned entries, minor and patch. Assigned only when its checks fail (Renovate's assignAutomerge default), so an assignment means a red PR; a rule that never automerges carries no assignees.",
       "matchManagers": [
         "custom.regex"
       ],
@@ -75,7 +77,7 @@
       "automergeStrategy": "squash"
     },
     {
-      "description": "Harness CLIs pinned in workflows (ADR-0049, ADR-0054): GitHub merges once the required checks pass, and branch protection requires the pi (package) and Codex (marketplace) smokes as well as validate.",
+      "description": "Harness CLIs pinned in workflows (ADR-0049, ADR-0054): GitHub merges once the required checks pass, and branch protection requires the pi (package) and Codex (marketplace) smokes as well as validate. Assigned only when its checks fail (Renovate's assignAutomerge default), so an assignment means a red PR; a rule that never automerges carries no assignees.",
       "matchManagers": [
         "custom.regex"
       ],
