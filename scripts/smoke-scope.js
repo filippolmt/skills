@@ -14,8 +14,9 @@ function pushPaths(workflow) {
   const paths = [...block[1].matchAll(/^      - (.+)$/gm)].map((match) => match[1]);
   if (!paths.length) throw new Error('push trigger lists no paths');
   for (const pattern of paths) {
-    // Only exact files and `dir/**` are matched here; any other glob would be read literally.
-    if (/[*?[\]{}!]/.test(pattern.replace(/\/\*\*$/, ''))) throw new Error(`unsupported path pattern: ${pattern}`);
+    // Only bare exact files and `dir/**` are matched here; a glob, quote or comment
+    // would be read literally, never match, and skip the smoke silently.
+    if (/[*?[\]{}!'"#\s]/.test(pattern.replace(/\/\*\*$/, ''))) throw new Error(`unsupported path pattern: ${pattern}`);
   }
   return paths;
 }
@@ -40,4 +41,4 @@ if (require.main === module) {
   console.log(`run=${inScope(files, paths)}`);
 }
 
-module.exports = { pushPaths, matches, inScope, API_FILE_CAP };
+module.exports = { pushPaths, inScope, API_FILE_CAP };

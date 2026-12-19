@@ -28,8 +28,9 @@ so GitHub merges a bump as soon as the required checks pass.
 - `scope` fails closed. A failed API call or an unreadable trigger fails the
   job; the step has no pipe, because the default `bash -e` has no `pipefail`. A
   list at the API's 3000-file cap counts as in scope, since it may be cut short.
-- `smoke-scope.js` matches exact paths and `dir/**` only, and rejects any other
-  glob instead of reading it literally.
+- `smoke-scope.js` matches bare exact paths and `dir/**` only. It rejects any
+  other glob, a quoted entry and a trailing comment, each of which it would read
+  literally and never match.
 
 ## Considered options
 
@@ -51,5 +52,12 @@ so GitHub merges a bump as soon as the required checks pass.
 - Branch protection must list `package` and `marketplace` before Renovate runs
   with this config, or a Codex or pi bump merges on `validate` alone. The change
   is a repository setting, outside this repository's files.
+- A pull request opened before this change, outside both smokes' paths, has no
+  result for them once they are required, and `strict: false` means nothing
+  rebases it. It waits for a re-run of the two workflows or a new push.
+- A pull request scopes itself with its own copy of the workflow and
+  `smoke-scope.js`, so one that edits them decides whether its smoke runs. This
+  is the trust any pull request already had over its workflows; a reviewer of
+  such a change reads the scope step too.
 - A smoke that fails for network reasons (#438) still blocks the merge until a
   re-run, as before.

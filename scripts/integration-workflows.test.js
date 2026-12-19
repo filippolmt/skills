@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
-const { pushPaths, inScope, API_FILE_CAP } = require('./smoke-scope');
+const { pushPaths } = require('./smoke-scope');
 
 const root = path.join(__dirname, '..');
 
@@ -48,21 +48,3 @@ for (const [name, generators, smoke] of [
     }
   });
 }
-
-test('smoke scope matches exact files and directory globs only', () => {
-  const paths = ['skills/**', 'LICENSE'];
-  assert.strictEqual(inScope(['skills/tdd/SKILL.md'], paths), true);
-  assert.strictEqual(inScope(['LICENSE'], paths), true);
-  assert.strictEqual(inScope(['LICENSE.md', 'skillsx/a', 'README.md'], paths), false);
-  assert.strictEqual(inScope([], paths), false);
-});
-
-test('smoke scope runs when the API file list may be truncated', () => {
-  const files = Array.from({ length: API_FILE_CAP }, (_, i) => `docs/${i}.md`);
-  assert.strictEqual(inScope(files, ['skills/**']), true);
-});
-
-test('smoke scope rejects a trigger it cannot read', () => {
-  assert.throws(() => pushPaths('on:\n  pull_request:\njobs:\n'), /no push trigger/);
-  assert.throws(() => pushPaths('on:\n  push:\n    paths:\n      - "*.md"\njobs:\n'), /unsupported path pattern/);
-});

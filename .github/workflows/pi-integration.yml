@@ -41,7 +41,7 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
         run: |
           if [ "$GITHUB_EVENT_NAME" != pull_request ]; then echo run=true >> "$GITHUB_OUTPUT"; exit 0; fi
-          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/changed"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/changed"
           node scripts/smoke-scope.js .github/workflows/pi-integration.yml < "$RUNNER_TEMP/changed" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v7
         if: steps.scope.outputs.run == 'true'
