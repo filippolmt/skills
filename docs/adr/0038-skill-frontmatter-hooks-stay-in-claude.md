@@ -41,10 +41,10 @@ skill as a whole for a reference that only Claude ever executes.
   fallback names upstream's manual setup.
 
 Prose in a reference that describes the Claude hook is not a hook: it takes an
-overlay, as taste-skill's `references/gate.md` does
-(`overlays/design-taste-frontend.patch`). The overlay rewrites only the
-sentences naming `CLAUDE_PLUGIN_ROOT`, so it drifts only when upstream touches
-them.
+overlay that rewrites only the sentences naming `CLAUDE_PLUGIN_ROOT`, so it
+drifts only when upstream touches them. taste-skill's `references/gate.md`
+took one until v2.6.0, whose rewrite dropped those sentences, and the
+overlay with them.
 
 ## Considered options
 
