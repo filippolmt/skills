@@ -50,6 +50,21 @@ Every catalog artifact has one target outcome. The generated Codex and pi projec
 | `imagegen-frontend-web` | `skill:SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
 | `taste-skill` | `hook:SKILL.md#Stop[0]` | — | Unsupported — The finish gate is a Stop hook in the skill's Claude frontmatter; upstream's own Codex plugin ships the skill without a hook registration. Fallback: Register node <skill>/scripts/gate.mjs --hook codex in .codex/hooks.json as references/gate.md shows, or run the gate before finishing. | Unsupported — pi packages cannot install declarative lifecycle hooks. Fallback: Run node <skill>/scripts/gate.mjs before finishing. |
 | `taste-skill` | `skill:SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
+| `taste-skill` | `skill:subskills/brand-mark/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
+| `taste-skill` | `skill:subskills/character/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
+| `taste-skill` | `skill:subskills/data-picture/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
+| `taste-skill` | `skill:subskills/illustrate/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
+| `taste-skill` | `skill:subskills/image-direction/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
+| `taste-skill` | `skill:subskills/index/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
+| `taste-skill` | `skill:subskills/mascot/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
+| `taste-skill` | `skill:subskills/objects/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
+| `taste-skill` | `skill:subskills/operations/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
+| `taste-skill` | `skill:subskills/photographic/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
+| `taste-skill` | `skill:subskills/print/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
+| `taste-skill` | `skill:subskills/signal/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
+| `taste-skill` | `skill:subskills/space/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
+| `taste-skill` | `skill:subskills/type/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
+| `taste-skill` | `skill:subskills/workspace/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
 | `printing-press` | `skill:SKILL.md` | `printing-press-polish`, `printing-press-output-review` | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
 | `printing-press-polish` | `skill:SKILL.md` | `printing-press-output-review` | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
 | `printing-press-score` | `skill:SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
@@ -220,6 +235,7 @@ Every catalog artifact has one target outcome. The generated Codex and pi projec
 | `bughunter` | `command:commands/autopilot.md` | — | Adapted — Converted to a deterministic namespaced skill, relative links repointed. | Adapted — Converted to a deterministic namespaced skill, relative links repointed. |
 | `bughunter` | `command:commands/chain.md` | — | Adapted — Converted to a deterministic namespaced skill, relative links repointed. | Adapted — Converted to a deterministic namespaced skill, relative links repointed. |
 | `bughunter` | `command:commands/diff.md` | — | Adapted — Converted to a deterministic namespaced skill, relative links repointed. | Adapted — Converted to a deterministic namespaced skill, relative links repointed. |
+| `bughunter` | `command:commands/grill-me.md` | — | Adapted — Converted to a deterministic namespaced skill, relative links repointed. | Adapted — Converted to a deterministic namespaced skill, relative links repointed. |
 | `bughunter` | `command:commands/hunt.md` | — | Adapted — Converted to a deterministic namespaced skill, relative links repointed. | Adapted — Converted to a deterministic namespaced skill, relative links repointed. |
 | `bughunter` | `command:commands/intel.md` | — | Adapted — Converted to a deterministic namespaced skill, relative links repointed. | Adapted — Converted to a deterministic namespaced skill, relative links repointed. |
 | `bughunter` | `command:commands/memory-gc.md` | — | Adapted — Converted to a deterministic namespaced skill, relative links repointed. | Adapted — Converted to a deterministic namespaced skill, relative links repointed. |
@@ -244,6 +260,7 @@ Every catalog artifact has one target outcome. The generated Codex and pi projec
 | `bughunter` | `skill:skills/evidence-hygiene/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
 | `bughunter` | `skill:skills/exploit-completion/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
 | `bughunter` | `skill:skills/exploit-research/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
+| `bughunter` | `skill:skills/grill-me/SKILL.md` | — | Native | Unsupported — The flat pi tree already holds the grill-me entry's skill of the same name, and pi keeps one skill per name. Fallback: Use the Claude plugin, where the skill is namespaced as bughunter:grill-me. |
 | `bughunter` | `skill:skills/hunt-api-misconfig/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
 | `bughunter` | `skill:skills/hunt-aspnet/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
 | `bughunter` | `skill:skills/hunt-ato/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
