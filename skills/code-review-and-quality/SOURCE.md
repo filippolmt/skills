@@ -2,7 +2,7 @@
 
 Vendored copy — **do not edit**. Regenerate with `node scripts/gen-skills-tree.js`.
 
-- **Upstream**: https://github.com/addyosmani/agent-skills/tree/57d90c8b288b6d87787e6451f24af6e095ef4488/skills/code-review-and-quality
-- **Commit**: `57d90c8b288b6d87787e6451f24af6e095ef4488`
+- **Upstream**: https://github.com/addyosmani/agent-skills/tree/6d9652ef3c1d10676d2bd61284e66c86cd3c6b41/skills/code-review-and-quality
+- **Commit**: `6d9652ef3c1d10676d2bd61284e66c86cd3c6b41`
 - **Licence**: `LICENSE`, copied beside this file
 - **Catalog entry**: `agent-skills` in `.claude-plugin/marketplace.json`
