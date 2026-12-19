@@ -40,6 +40,16 @@
         "fallback": "Nothing to install: the suite tests the plugin and adds no runtime behaviour."
       }
     },
+    "bughunter/skill:skills/grill-me/SKILL.md": {
+      "codex": {
+        "disposition": "native"
+      },
+      "pi": {
+        "disposition": "unsupported",
+        "limitation": "The flat pi tree already holds the grill-me entry's skill of the same name, and pi keeps one skill per name.",
+        "fallback": "Use the Claude plugin, where the skill is namespaced as bughunter:grill-me."
+      }
+    },
     "ui-ux-pro-max/skill:SKILL.md": {
       "codex": {
         "disposition": "unsupported",
