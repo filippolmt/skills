@@ -19,11 +19,16 @@ cannot express: runtime edges, adaptations, unsupported dispositions and
 fallbacks, or a `fallbackFrom` path to a module that exports one. `node scripts/gen-skills-tree.js --verify-paths` fails on any distribution artifact with no Codex and
 pi outcome. It builds the pi projection, overlays included, in a temporary
 directory, and generates `docs/distribution-parity.md` from that inventory.
+An artifact's key is `<entry>/<kind>:<path from the entry's root>`, such as
+`bughunter/skill:skills/grill-me/SKILL.md`; a hook or MCP server adds a `#`
+suffix naming the event or server. Each key needs both a `codex` and a `pi`
+outcome. Edit the file by hand: `jq` expands its compact arrays, which turns a
+one-key change into a whole-file diff.
 
 ## Regeneration
 
 After a merge, CI's `regenerate` workflow regenerates the projections in its own
-PR, which merges itself once `validate` passes (ADR-0011). This keeps a `sha` bump
+PR, which merges itself once its required checks pass (ADR-0011, ADR-0054). This keeps a `sha` bump
 a one-line diff. A tree that fails `validate` turns the run red and leaves the PR
 open, and the catalog stops advancing until someone fixes it.
 

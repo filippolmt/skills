@@ -18,3 +18,13 @@ The point is the failure mode. When upstream changes the lines a patch touches,
 `git apply` **fails** and the generation stops. A replacement file would keep
 working while silently freezing the skill at a months-old upstream — the same
 silent-drift class as the Renovate seam this repo documents elsewhere.
+
+## When a patch stops applying
+
+The generator names the overlay, its catalog entry and the pinned `sha`. Fetch
+the upstream file at that `sha` and look for the lines the patch rewrites:
+
+- Still there, but moved or reworded: rebase the patch on the new upstream.
+- Gone: delete the patch, check that the projected copy no longer needs it,
+  and update any ADR that names it (taste-skill v2.6.0 dropped the sentences
+  `design-taste-frontend.patch` rewrote; ADR-0038).

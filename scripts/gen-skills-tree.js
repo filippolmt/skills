@@ -266,7 +266,15 @@ function vendorSkill(source, out, name, overlays, origin) {
   // inside the vendored copy — `git apply` needs no repository for that.
   const patch = path.join(overlays, `${name}.patch`);
   const overlay = fs.existsSync(patch);
-  if (overlay) git(out, 'apply', patch);
+  if (overlay) {
+    try {
+      git(out, 'apply', patch);
+    } catch (err) {
+      throw new Error(`${path.relative(root, patch)} no longer applies to ${entry} at ${sha}: rebase it on the new upstream, `
+        + 'or delete it if upstream dropped the lines it rewrites (overlays/README.md).\n'
+        + String(err.stderr || err.message).trim());
+    }
+  }
   const claudeHooks = dropClaudeHooks(out);
   fs.writeFileSync(path.join(out, 'SOURCE.md'), renderSource({
     entry, repo, sha, dir: path.relative(repoDir, source) || '.', licences,
@@ -335,6 +343,17 @@ function prune(text, gone) {
   return doc.plugins;
 }
 
+// pi's tree is flat and keeps the first skill it finds per name, so a second one is
+// an error that names both artifact keys and the fix.
+function claimSkillName(written, name, entryName, artifact) {
+  const key = `${entryName}/${artifact.id}`;
+  if (written.has(name)) {
+    throw new Error(`skill name '${name}' comes from both ${written.get(name)} and ${key}: pi keeps one skill per name. `
+      + 'Give one of them a pi "unsupported" disposition under its key in scripts/distribution-meta.json, or rename a local one.');
+  }
+  written.set(name, key);
+}
+
 // Resolve every entry and copy each one's skills into `dest`. A null `dest` resolves
 // and copies nothing. Returns the vendored skill names; throws on the first thing
 // that would silently lose a skill — an unresolved entry included, since the CLI
@@ -352,10 +371,6 @@ function buildFromInventory(dest, plugins, inventory, deps = {}) {
   }
   const catalog = new Map(plugins.map((entry) => [entry.name, entry]));
   const written = new Map();
-  const claim = (name, owner) => {
-    if (written.has(name)) throw new Error(`skill name '${name}' comes from both ${written.get(name)} and ${owner}`);
-    written.set(name, owner);
-  };
 
   for (const entry of inventory) {
     const plugin = catalog.get(entry.name);
@@ -364,7 +379,7 @@ function buildFromInventory(dest, plugins, inventory, deps = {}) {
       ['skill', 'command', 'agent'].includes(item.kind) && item.dispositions?.pi?.disposition !== 'unsupported')) {
       if (artifact.kind !== 'skill') {
         const name = convertedSkillName(entry, artifact);
-        claim(name, entry.name);
+        claimSkillName(written, name, entry.name, artifact);
         if (dest) writeConvertedSkill(entry, plugin, artifact, path.join(dest, name));
         continue;
       }
@@ -372,7 +387,7 @@ function buildFromInventory(dest, plugins, inventory, deps = {}) {
       const source = path.dirname(path.join(entry.sourceRoot, artifact.path));
       const name = parseFrontmatter(fs.readFileSync(path.join(source, 'SKILL.md'), 'utf8')).name;
       if (!name) throw new Error(`entry ${entry.name}: ${artifact.path} has no frontmatter name`);
-      claim(name, entry.name);
+      claimSkillName(written, name, entry.name, artifact);
       if (!dest) continue;
       const out = path.join(dest, name);
       if (isExternal(plugin)) {
@@ -431,18 +446,14 @@ function build(dest, plugins, deps = {}) {
       const md = fs.readFileSync(path.join(skillDir, 'SKILL.md'), 'utf8');
       const { name } = parseFrontmatter(md);
       if (!name) throw new Error(`entry ${entry.name}: ${path.relative(repoDir, skillDir)}/SKILL.md has no frontmatter name`);
-      if (written.has(name)) {
-        throw new Error(`skill name '${name}' comes from both ${written.get(name)} and ${entry.name} — pi keeps the first found and warns, so the tree must not contain two`);
-      }
-      written.set(name, entry.name);
+      claimSkillName(written, name, entry.name, skill);
 
       vendorSkill(skillDir, path.join(dest, name), name, overlays, { entry: entry.name, repo, sha, repoDir });
     }
 
     for (const artifact of artifacts.filter((item) => ['command', 'agent'].includes(item.kind))) {
       const name = convertedSkillName(portableEntry, artifact);
-      if (written.has(name)) throw new Error(`skill name '${name}' comes from both ${written.get(name)} and ${entry.name}`);
-      written.set(name, entry.name);
+      claimSkillName(written, name, entry.name, artifact);
       writeConvertedSkill(portableEntry, entry, artifact, path.join(dest, name));
     }
   }
@@ -458,8 +469,7 @@ function build(dest, plugins, deps = {}) {
         const source = path.dirname(path.join(sourceRoot, artifact.path));
         name = parseFrontmatter(fs.readFileSync(path.join(source, 'SKILL.md'), 'utf8')).name;
         if (!name) throw new Error(`entry ${entry.name}: ${artifact.path} has no frontmatter name`);
-        if (written.has(name)) throw new Error(`skill name '${name}' comes from both ${written.get(name)} and ${entry.name}`);
-        written.set(name, entry.name);
+        claimSkillName(written, name, entry.name, artifact);
         if (dest) {
           const out = path.join(dest, name);
           copySkill(source, out);
@@ -467,8 +477,7 @@ function build(dest, plugins, deps = {}) {
         }
       } else {
         name = convertedSkillName(portableEntry, artifact);
-        if (written.has(name)) throw new Error(`skill name '${name}' comes from both ${written.get(name)} and ${entry.name}`);
-        written.set(name, entry.name);
+        claimSkillName(written, name, entry.name, artifact);
         if (dest) writeConvertedSkill(portableEntry, entry, artifact, path.join(dest, name));
       }
     }
