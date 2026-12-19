@@ -9,6 +9,8 @@
 // for guard.js's loop items. Scope, what is not read and the measurement:
 // docs/adr/0031-the-wordsplit-guard-flags-a-stored-command.md. Stored arguments
 // also cover values from substitutions: docs/adr/0032-the-wordsplit-guard-flags-stored-arguments-and-history-modifiers.md.
+// An alternate word with whitespace, `${p:+--pin v$p}`, needs no assignment:
+// docs/adr/0056-the-wordsplit-guard-flags-an-alternate-word-with-whitespace.md.
 const { readBashInput, deny, maskedViews, maskNonSplitting, noSplitOptedOut, NOSPLIT_OPT_OUT_HINT, stdoutConsumed } = require('./scan');
 
 const input = readBashInput();
@@ -76,6 +78,26 @@ function reassignedBefore(name, from, to) {
   return false;
 }
 
+// Whether bash splits the unquoted argument at `at`, `length` long, where zsh
+// keeps it one word, in a way the call can see: not in a context that splits
+// in neither shell or parses the value again, and not an `echo` to the tool
+// output alone.
+function splitsInBash(at, length) {
+  // A parameter's braces and operators are part of an argument, not command boundaries.
+  // So is a closed substitution: `echo "$(date)" $v` is still an echo.
+  // A brace word (`x{1,2}`, find's `{}`) too: a group `{ cmd; }` holds a `;`.
+  let before = words.slice(0, at).replace(/\$\{[^}]*\}/g, '_').replace(/`[^`]*`/g, '_')
+    .replace(/\{[^{}\s;&|]*\}/g, '_');
+  for (let flat; (flat = before.replace(/\$\([^()]*\)/g, '_')) !== before;) before = flat;
+  before = before.split(/[;&|(){}\n`]/).pop().trim();
+  const command = (before + ' ').replace(new RegExp('^' + COMMAND_START), '').trim();
+  // These contexts do not split in bash either, or parse the value again.
+  if (!command || /^(?:case|for|select|eval)\b/.test(command)) return false;
+  // echo/print joins its arguments with spaces: on the tool output only
+  // whitespace differs, but a consumer reads other lines than in bash (#570).
+  return !/^(?:echo|print)\b/.test(command) || stdoutConsumed(words, at, at + length);
+}
+
 let hit = null;
 for (const a of words.matchAll(new RegExp(ASSIGNMENT_AT + '([A-Za-z_]\\w*)=', 'g'))) {
   const at = a.index + a[0].length;
@@ -92,17 +114,7 @@ for (const a of words.matchAll(new RegExp(ASSIGNMENT_AT + '([A-Za-z_]\\w*)=', 'g
   argument.lastIndex = end;
   for (const found of words.matchAll(argument)) {
     if (reassignedBefore(name, end, found.index)) break;
-    // A parameter's braces and operators are part of an argument, not command boundaries.
-    // So is a closed substitution: `echo "$(date)" $v` is still an echo.
-    let before = words.slice(0, found.index).replace(/\$\{[^}]*\}/g, '_').replace(/`[^`]*`/g, '_');
-    for (let flat; (flat = before.replace(/\$\([^()]*\)/g, '_')) !== before;) before = flat;
-    before = before.split(/[;&|(){}\n`]/).pop().trim();
-    const command = (before + ' ').replace(new RegExp('^' + COMMAND_START), '').trim();
-    // These contexts do not split in bash either, or parse the value again.
-    if (!command || /^(?:case|for|select|eval)\b/.test(command)) continue;
-    // echo/print joins its arguments with spaces: on the tool output only
-    // whitespace differs, but a consumer reads other lines than in bash (#570).
-    if (/^(?:echo|print)\b/.test(command) && !stdoutConsumed(words, found.index, found.index + found[0].length)) continue;
+    if (!splitsInBash(found.index, found[0].length)) continue;
     deny('zsh-wordsplit-guard: silent non-split. `' + found[0] + '` as an unquoted ' +
       'argument after assigning `' + name + '` a multi-word value or command substitution ' +
       'stays ONE argument: the Bash tool runs zsh, where parameter expansion is not word-split. ' +
@@ -119,6 +131,41 @@ for (const a of words.matchAll(new RegExp(ASSIGNMENT_AT + '([A-Za-z_]\\w*)=', 'g
   if (!found || reassignedBefore(name, end, found.index)) continue;
   hit = { name: name, value: value, expansion: found[1] };
   break;
+}
+
+// Whether the expansion at `at` is in an assignment value, which splits in
+// neither shell: its word starts `name=` or `name[…]=`, after only other
+// assignments in its command or as an argument of a declaration builtin.
+function assignedAt(at) {
+  const before = words.slice(0, at);
+  const word = /[^\s;&|()`{}]*$/.exec(before)[0];
+  const ASSIGNMENT = /^[A-Za-z_]\w*(\[[^\]]*\])?=/;
+  if (!ASSIGNMENT.test(word)) return false;
+  const head = before.slice(0, before.length - word.length).split(/[;&|(){}\n`]/).pop().trim()
+    .split(/\s+/).filter((w) => w && !/^(?:then|do|else|elif|if|while|until|!)$/.test(w));
+  return head.every((w) => ASSIGNMENT.test(w)) || /^(?:export|local|typeset|declare|readonly)$/.test(head[0]);
+}
+
+// An alternate or default word holding whitespace, `${p:+--pin v$p}`: bash
+// splits it, zsh passes it as one argument (#1076). Whitespace counts outside
+// a nested expansion only, where the source shows it.
+if (!hit) {
+  const ALTERNATE = /\$\{([A-Za-z_]\w*|\d+):?[-+]((?:\$\{[^{}]*\}|[^{}])*)\}/g;
+  // A nested alternate word keeps its whitespace: bash splits it too.
+  const outerText = (word) => word.replace(/\$\{[^{}]*\}|\$\([^()]*\)|`[^`]*`/g,
+    (m) => (/^\$\{\w+:?[-+]/.test(m) ? m : ''));
+  for (const found of words.matchAll(ALTERNATE)) {
+    // A here-string word splits in neither shell.
+    if (!/\s/.test(outerText(found[2])) || assignedAt(found.index) ||
+      /<<<\s*$/.test(words.slice(0, found.index))) continue;
+    if (!splitsInBash(found.index, found[0].length)) continue;
+    const form = input.command.slice(found.index, found.index + found[0].length);
+    deny('zsh-wordsplit-guard: silent non-split. `' + form + '` unquoted: bash splits ' +
+      'its word on whitespace, zsh passes it as ONE argument, since the Bash tool runs zsh, ' +
+      'where parameter expansion is not word-split. Write `${=' + form.slice(2) + '` to ' +
+      'split on IFS, or build an array: `pin=(--pin "v$p"); cmd "${pin[@]}"`. ' + NOSPLIT_OPT_OUT_HINT, ['split']);
+    process.exit(0);
+  }
 }
 
 if (!hit) process.exit(0);

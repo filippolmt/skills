@@ -5,8 +5,8 @@
 const FAMILIES = {
   split: '`$var` is not word-split: use `${=var}`, `${(f)var}` or an array; run a ' +
     'stored command as a function.',
-  glob: 'Quote a glob in a flag value or URL (`--include=\'*.md\'`); escape a path glob ' +
-    'matching nothing (`\\*.md`).',
+  glob: 'Quote a glob in a flag, URL or kubectl `[0]` (`--include=\'*.md\'`); ' +
+    'escape a path glob matching nothing (`\\*.md`).',
   equals: 'A leading `=` expands to a command path: write `\\=`.',
   modifier: '`$name:x` is a history modifier, even in double quotes: write `${name}:x`.',
   pattern: '`(…)` in `${v/pattern/…}` is a glob group: escape the parentheses.',

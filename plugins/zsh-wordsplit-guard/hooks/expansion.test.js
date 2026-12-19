@@ -128,6 +128,30 @@ assignmentContexts(allowed, 'u=h/x?a=1');
 assignmentContexts(allowed, 'a[2]=h/x?a=1');
 allowed('cat <<<h?a=1');                   // a here-string generates no file names
 
+// --- an index subscript in a kubectl/jq output word (#1089) ---------------------
+rewrites('kubectl get pod -o custom-columns=NAME:.metadata.name,IMG:.spec.containers[0].image',
+  "kubectl get pod -o 'custom-columns=NAME:.metadata.name,IMG:.spec.containers[0].image'");
+rewrites('kubectl get pod -o jsonpath={.items[0].metadata.name}',
+  "kubectl get pod -o 'jsonpath={.items[0].metadata.name}'");
+rewrites('kubectl get pod -o {.items[0].metadata.name}', "kubectl get pod -o '{.items[0].metadata.name}'");
+rewrites('kubectl get pod -ojsonpath={.items[12].x} | wc -l', "kubectl get pod '-ojsonpath={.items[12].x}' | wc -l");
+rewrites('echo a:b[0]', "echo 'a:b[0]'");
+rewrites('kubectl get pod -o jsonpath={range.items[0]}{.x}{end}',
+  "kubectl get pod -o 'jsonpath={range.items[0]}{.x}{end}'");
+// bash brace-expands a comma inside `{…}`: quoting would change its reading.
+assert.ok(/`\{\.a\\\[0\],\.b\}`/.test(denied('echo {.a[0],.b}')), 'escapes the glob, keeps the braces');
+denied('f=x; kubectl get pod -o jsonpath={.items[0].$f}'); // an expansion: quoting would kill it
+allowed('ls a[0]');                        // a plain glob is what the author wants
+allowed('ls a[0-9]:x');                     // a range, not an index
+allowed("kubectl get pod -o 'jsonpath={.items[0].metadata.name}'");
+assignmentContexts(allowed, 'j=a:b[0]');   // an assignment value generates no file names
+rewrites('echo done a:b[0]', "echo done 'a:b[0]'");   // a keyword as an argument
+rewrites('x=$(kubectl get -o jsonpath={.a[0]})', "x=$(kubectl get -o 'jsonpath={.a[0]}')");
+rewrites('echo "$(cmd a:b[0])"', "echo \"$(cmd 'a:b[0]')\"");
+rewrites('cat <<EOF\n$(cmd a:b[0])\nEOF', "cat <<EOF\n$(cmd 'a:b[0]')\nEOF");
+allowed('echo "a:b[0]"; cat <<EOF\na:b[0]\nEOF');
+allowed('[[ $x == a:b[0] ]]; case $x in a:b[0]) :;; esac; cat <<<a:b[0]');
+
 // --- parentheses in a parameter pattern ---------------------------------------
 reason = denied('b="see (issue tracker, domain docs)"; echo "${b/(issue tracker, domain docs)/X}"');
 assert.ok(/python or sed/.test(reason), 'names the out-of-shell replacement');
@@ -439,6 +463,9 @@ const globDir = fs.mkdtempSync(path.join(os.tmpdir(), 'zsh-nomatch-'));
 fs.writeFileSync(path.join(globDir, 'a.md'), '');
 const inDir = require('./testing').harness('expansion.js', { cwd: globDir });
 assert.strictEqual(inDir.rewritten('grep -n x a.md *.zz'), 'grep -n x a.md \\*.zz');
+// The path-glob rule's escape wins on a word both rules match: one edit per word.
+assert.strictEqual(inDir.rewritten('scp host:dir/f[1] .'), 'scp host:dir/f\\[1] .');
+assert.strictEqual(inDir.rewritten('echo a:b[0]*'), 'echo a:b\\[0]\\*');
 assert.strictEqual(inDir.rewritten('cat a.md *.zz ?.yy'), 'cat a.md \\*.zz \\?.yy');
 assert.strictEqual(inDir.rewritten('grep zsh ~/no-such-dir-zz/*.md'), 'grep zsh ~/no-such-dir-zz/\\*.md'); // `~` still expands
 assert.strictEqual(inDir.rewritten('for f in *.zz; do echo $f; done'), 'for f in \\*.zz; do echo $f; done');

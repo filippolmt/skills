@@ -16,7 +16,8 @@
 //      aborts the command: `no matches found: --include=*.md`. A `case`
 //      pattern generates no file names, so `--x=*)` there is no trap.
 //      The same holds for a bare word with a URL query string (`HEAD?a=1`),
-//      the one bare-word shape no one globs on purpose; an assignment value
+//      or with an index in a kubectl/jq output word (`jsonpath={.items[0].x}`),
+//      the two bare-word shapes no one globs on purpose; an assignment value
 //      generates no file names and is left alone.
 //      And for a path glob in the call's first command that matches nothing
 //      in its cwd, asked of zsh before the call runs: a deliberate glob, but
@@ -56,7 +57,8 @@
 // docs/adr/0037-the-wordsplit-guard-rewrites-a-url-query-string.md; the clobber:
 // docs/adr/0042-the-wordsplit-guard-flags-a-special-parameter-clobber.md; the
 // unmatched path glob: docs/adr/0043-the-wordsplit-guard-escapes-a-path-glob-that-matches-nothing.md;
-// the consumed echo: docs/adr/0052-the-wordsplit-guard-rewrites-a-consumed-echo.md.
+// the consumed echo: docs/adr/0052-the-wordsplit-guard-rewrites-a-consumed-echo.md;
+// the kubectl index: docs/adr/0055-the-wordsplit-guard-quotes-an-index-in-a-kubectl-output-word.md.
 const { spawnSync } = require('child_process');
 const { readBashInput, deny, rewrite, maskedViews, maskNonSplitting, stdoutConsumed } = require('./scan');
 const { FAMILIES, EXPAND_NOTHING, REWRITE_WHY } = require('./families');
@@ -131,6 +133,14 @@ const QUERY_LITERAL_AMP = new RegExp('^[#&' + LITERAL_CHARS + ']+$');
 // (`&key=…`, not `&&`), or 0.
 const cutQueryLength = (at) => (new RegExp('^&' + QUERY_KEY).test(globWords.slice(at))
   ? /^&[^\s;|<>()`]*/.exec(globWords.slice(at))[0].length : 0);
+// A kubectl/jq output word (custom-columns, jsonpath, go-template): an index
+// subscript `[0]` in a word holding `=` or `:`, or starting with `{` (#1089).
+// No one globs a file name in that shape on purpose.
+const INDEX_WORD = /\[\d+\](?<=[=:].*|^\{.*)/;
+// LITERAL with jsonpath's `{…}` groups (`{range.items[0]}{.x}{end}`); a `,`
+// inside one is bash brace expansion, so that word is only escaped, in the deny.
+const INDEX_LITERAL = new RegExp('^[' + LITERAL_CHARS + ']*(?:\\{[' + LITERAL_CHARS.replace(',', '') + ']+\\}[' +
+  LITERAL_CHARS + ']*)*$');
 // A word assigning a name or an array element.
 const ASSIGNMENT = /^[A-Za-z_]\w*(\[[^\]]*\])?=/;
 // Whether the word at `at` is an assignment, where zsh expands a value starting
@@ -410,17 +420,25 @@ const RULES = [
   },
   {
     family: 'glob',
-    // A bare word holding a URL query string, `?key=`, or a redirection
-    // target (not a heredoc or here-string word): no one globs on purpose in
-    // that shape. A `--name=` word is the rule above's; an assignment value
-    // generates no file names. The word stops at `(`, so each word inside a
-    // `$(…)` is a word of its own.
+    // A bare word holding a URL query string, `?key=`, or an index in a
+    // kubectl output word (INDEX_WORD), or a redirection target of that shape
+    // (not a heredoc or here-string word): no one globs on purpose there. A
+    // `--name=` word is the rule above's; an assignment value generates no
+    // file names. The word stops at `(`, so each word inside a `$(…)` is a
+    // word of its own.
     view: globWords,
     regex: new RegExp('(^|[\\s;&|(`]|(?<!<)[<>])(?!' + FLAG + ')([^\\s;&|<>()`]+)', 'g'),
     span: (m) => [m.index + m[1].length, m[2].length],
     reason(m, start, length) {
-      if (!QUERY.test(valueView(start, length))) return null;
+      const view = valueView(start, length);
       const word = original(start, length);
+      if (!QUERY.test(view)) {
+        m.subscript = INDEX_WORD.test(view);
+        if (!m.subscript || (ASSIGNMENT.test(word) && isAssignment(start))) return null;
+        return 'Index read as a glob: `' + word + '`. zsh reads `[…]` as a glob, finds ' +
+          'no file, and aborts with `no matches found`; bash passes the word on. Quote ' +
+          'it, or escape the glob: `' + escapeGlobs(start, length) + '`.';
+      }
       m.cut = cutQueryLength(start + length);
       if (m.cut) {
         const total = length + m.cut;
@@ -439,7 +457,7 @@ const RULES = [
     // Quoting a leading `~` would stop its expansion; a query cut by `&` is
     // broken in bash too, and only the author can say where it ends.
     rewrite: (m, start, length) => (m[2].startsWith('~') || m.cut ? null
-      : quoteEdit(start, length, QUERY_LITERAL)),
+      : quoteEdit(start, length, m.subscript ? INDEX_LITERAL : QUERY_LITERAL)),
   },
   {
     family: 'equals',
@@ -604,6 +622,10 @@ for (const rule of RULES) {
     const reason = rule.reason(m, ...span);
     if (!reason) continue;
     const edit = rule.rewrite && rule.rewrite(m, ...span);
+    // A span an earlier rule already rewrote keeps that edit: the path-glob
+    // escape and a quoted kubectl index word can match the same word.
+    const overlaps = (e) => edit.start < e.start + e.length && e.start < edit.start + edit.length;
+    if (edit && edits.some(overlaps)) continue;
     if (edit) { edits.push(edit); editFamilies.add(rule.family); continue; }
     reasons.push(reason);
     reasonFamilies.add(rule.family);
