@@ -4,6 +4,10 @@ status: accepted
 
 # Renovate automerges harness CLI bumps once every check passes
 
+> **Amended by [ADR-0054](0054-require-the-harness-smokes-and-let-github-merge-cli-bumps.md).**
+> The pi and Codex smokes now run on every pull request and are required, so
+> GitHub merges these bumps (`platformAutomerge`) instead of Renovate's next run.
+
 Amends [ADR-0047](0047-pin-harness-clis-in-ci-and-let-renovate-bump-them.md),
 which kept these bumps out of automerge so that a person reads the CI result
 before merging. In practice, reading meant opening a PR whose checks were

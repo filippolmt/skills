@@ -791,9 +791,10 @@ for delegated work and its acceptance matrix.
 
 Output must be clean — warnings count as failures. Exit 75 means every check
 passed except the Codex upgrade smoke's git clone, which timed out on a slow
-link (#438); CI runs that smoke on the pull request. Path-filtered pi and Codex
-integration workflows separately materialize the current revision in their
-workspaces before running package smoke tests. Committed projection comparisons
+link (#438); CI runs that smoke on the pull request. The pi and Codex
+integration workflows run on every pull request and skip their smoke when it
+touches none of their `push.paths` (ADR-0054); otherwise they materialize the
+current revision in their workspaces before running package smoke tests. Committed projection comparisons
 remain in the post-merge `regenerate` workflow because a catalog-only SHA bump
 makes those projections stale by design. To check one plugin on its own:
 `claude plugin validate ./plugins/agent-report-guard`.

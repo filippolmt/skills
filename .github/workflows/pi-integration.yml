@@ -1,24 +1,9 @@
 name: pi-integration
 
 on:
+  # Every pull request runs, so branch protection can require this check;
+  # the scope step skips the smoke when nothing it covers changed (ADR-0054).
   pull_request:
-    paths:
-      - .claude-plugin/marketplace.json
-      - .github/workflows/pi-integration.yml
-      - LICENSE
-      - docs/pi-package-filters.md
-      - overlays/**
-      - plugins/**
-      - shared/**
-      - scripts/catalog.js
-      - scripts/distribution-meta.json
-      - scripts/distribution.js
-      - scripts/gen-distribution.js
-      - scripts/gen-pi.js
-      - scripts/gen-skills-tree.js
-      - scripts/portable-artifacts.js
-      - scripts/test-pi-package.sh
-      - skills/**
   push:
     branches: [main]
     paths:
@@ -36,23 +21,41 @@ on:
       - scripts/gen-pi.js
       - scripts/gen-skills-tree.js
       - scripts/portable-artifacts.js
+      - scripts/smoke-scope.js
       - scripts/test-pi-package.sh
       - skills/**
+
+permissions:
+  contents: read
+  pull-requests: read
 
 jobs:
   package:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Decide whether this change touches what the smoke covers
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != pull_request ]; then echo run=true >> "$GITHUB_OUTPUT"; exit 0; fi
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/changed"
+          node scripts/smoke-scope.js .github/workflows/pi-integration.yml < "$RUNNER_TEMP/changed" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v7
+        if: steps.scope.outputs.run == 'true'
         with:
           node-version: 26
       - name: Install the tested pi CLI
+        if: steps.scope.outputs.run == 'true'
         run: npm install --global @earendil-works/pi-coding-agent@1.10.0
       - name: Materialize pi projections for this revision
+        if: steps.scope.outputs.run == 'true'
         run: |
           node scripts/gen-skills-tree.js
           node scripts/gen-distribution.js
           node scripts/gen-pi.js
       - name: Load every generated skill and check bundle filtering in an isolated pi home
+        if: steps.scope.outputs.run == 'true'
         run: bash scripts/test-pi-package.sh
