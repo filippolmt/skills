@@ -1,0 +1,11 @@
+{
+  "name": "antfu-dispatcher",
+  "version": "0.0.0+catalog.33347c73b122.934c3069cb04",
+  "description": "Turn the session into a dispatcher that delegates tasks to worker subagents in isolated worktrees, tracks branches and PRs on a persistent board, and heals CI failures, conflicts and review comments; started by hand only.",
+  "author": {
+    "name": "Anthony Fu",
+    "url": "https://github.com/antfu"
+  },
+  "repository": "https://github.com/antfu/skills",
+  "skills": "./skills/"
+}

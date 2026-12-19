@@ -1,0 +1,11 @@
+{
+  "name": "antfu-repo-security",
+  "version": "0.0.0+catalog.33347c73b122.681fb53e9236",
+  "description": "Audit, harden and triage the security of a GitHub repository or organization: Actions workflows, secrets and environments, rulesets, member permissions, token policies, npm Trusted Publishing, and suspicious CI runs.",
+  "author": {
+    "name": "Anthony Fu",
+    "url": "https://github.com/antfu"
+  },
+  "repository": "https://github.com/antfu/skills",
+  "skills": "./skills/"
+}

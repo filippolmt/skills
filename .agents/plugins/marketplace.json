@@ -449,6 +449,18 @@
       "category": "Developer Tools"
     },
     {
+      "name": "taste-copywriting",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/packages/taste-copywriting"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
       "name": "printing-press",
       "source": {
         "source": "local",
@@ -573,6 +585,54 @@
       "source": {
         "source": "local",
         "path": "./.agents/plugins/packages/nuxt"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "antfu-upgrade-deps",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/packages/antfu-upgrade-deps"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "antfu-repo-security",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/packages/antfu-repo-security"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "antfu-review",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/packages/antfu-review"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "antfu-dispatcher",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/packages/antfu-dispatcher"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -741,6 +801,18 @@
       "source": {
         "source": "local",
         "path": "./.agents/plugins/packages/nuxt-expert"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "playwright-recording-processor",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/packages/playwright-recording-processor"
       },
       "policy": {
         "installation": "AVAILABLE",

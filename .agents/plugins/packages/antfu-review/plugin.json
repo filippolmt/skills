@@ -1,0 +1,11 @@
+{
+  "name": "antfu-review",
+  "version": "0.0.0+catalog.33347c73b122.181275678f84",
+  "description": "Review single or batched GitHub PRs in isolated worktrees: close spam, approve first-time contributor CI, resolve conflicts, push fixes, normalize titles and label reviewed PRs, raising open questions to the user instead of commenting.",
+  "author": {
+    "name": "Anthony Fu",
+    "url": "https://github.com/antfu"
+  },
+  "repository": "https://github.com/antfu/skills",
+  "skills": "./skills/"
+}
