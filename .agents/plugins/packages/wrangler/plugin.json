@@ -1,7 +1,7 @@
 {
   "name": "wrangler",
-  "version": "0.0.0+catalog.632f781b4a1f.e124467cb248",
-  "description": "Run or troubleshoot Wrangler CLI commands in projects with a Wrangler configuration file — local development, Previews, deployment, and resource management; new projects use the cf CLI instead.",
+  "version": "0.0.0+catalog.632f781b4a1f.848660997bd1",
+  "description": "Run or troubleshoot Wrangler CLI commands in existing projects with a Wrangler configuration file — local development, Previews, deployment, and resource management; new projects use the cf CLI, and existing ones are advised to migrate to it.",
   "author": {
     "name": "Cloudflare",
     "url": "https://github.com/cloudflare"

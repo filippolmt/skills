@@ -1,7 +1,7 @@
 {
   "name": "archify",
-  "version": "3.4.0+catalog.50e924bcff4a.3af139630006",
-  "description": "Create validated architecture, workflow, sequence, data-flow, lifecycle/state, ERD, class, tree, timeline, and waterfall diagrams as explorable standalone HTML with dark/light themes, motion, and image/SVG/WebM export, optionally with a guided story and video; a one-page explainer that answers a question with diagrams and charts, made unasked by default for complex answers; or a source-backed Code Analysis of a local repository's architecture health, coupling and refactoring scope. Accept plain-language requirements or pasted Mermaid input; inspect repository evidence when the diagram must reflect real code.",
+  "version": "3.4.0+catalog.50e924bcff4a.c768c35f763d",
+  "description": "Create validated architecture, workflow, sequence, data-flow, state, ERD, class, tree, timeline, and waterfall diagrams as explorable standalone HTML with image/SVG/WebM export and guided video, one-page explainers made on request, and a source-backed Code Analysis of a repository's architecture health.",
   "author": {
     "name": "tt-a1i and Cocoon AI",
     "url": "https://github.com/tt-a1i"

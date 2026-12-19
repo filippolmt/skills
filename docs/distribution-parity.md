@@ -65,6 +65,7 @@ Every catalog artifact has one target outcome. The generated Codex and pi projec
 | `taste-skill` | `skill:subskills/space/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
 | `taste-skill` | `skill:subskills/type/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
 | `taste-skill` | `skill:subskills/workspace/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
+| `taste-copywriting` | `skill:SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
 | `printing-press` | `skill:SKILL.md` | `printing-press-polish`, `printing-press-output-review` | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
 | `printing-press-polish` | `skill:SKILL.md` | `printing-press-output-review` | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
 | `printing-press-score` | `skill:SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
@@ -108,6 +109,10 @@ Every catalog artifact has one target outcome. The generated Codex and pi projec
 | `cicd-automation` | `skill:skills/gitlab-ci-patterns/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
 | `cicd-automation` | `skill:skills/secrets-management/SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
 | `nuxt` | `skill:SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
+| `antfu-upgrade-deps` | `skill:SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
+| `antfu-repo-security` | `skill:SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
+| `antfu-review` | `skill:SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
+| `antfu-dispatcher` | `skill:SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
 | `fastify-best-practices` | `skill:SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
 | `react-expert` | `skill:SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
 | `wordpress-pro` | `skill:SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
@@ -122,6 +127,7 @@ Every catalog artifact has one target outcome. The generated Codex and pi projec
 | `firebase-expert` | `skill:SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
 | `flask-expert` | `skill:SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
 | `nuxt-expert` | `skill:SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
+| `playwright-recording-processor` | `skill:SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
 | `ui-ux-pro-max` | `skill:SKILL.md` | — | Unsupported — The pinned skill invokes its search tool through CLAUDE_PLUGIN_ROOT, which is unavailable in Codex. Fallback: Use the Claude plugin or upstream's harness-specific installer. | Unsupported — The pinned skill invokes its search tool through CLAUDE_PLUGIN_ROOT, which is unavailable in pi. Fallback: Use the Claude plugin or upstream's harness-specific installer. |
 | `terraform-skill` | `skill:SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |
 | `agents-sdk` | `skill:SKILL.md` | — | Native — Packaged as an Agent Skill. | Native — Published in the root skills tree. |

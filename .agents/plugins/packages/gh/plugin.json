@@ -1,7 +1,7 @@
 {
   "name": "gh",
-  "version": "2.108.0+catalog.2f28d66fec47.3d23679395b9",
-  "description": "Patterns for invoking the GitHub CLI (gh) from agents: structured output, pagination, repo targeting, search vs list, and the gh api fallback.",
+  "version": "2.108.0+catalog.2f28d66fec47.4d0a9151b0b6",
+  "description": "Patterns for invoking the GitHub CLI (gh) from agents: issues and PRs, structured output, pagination, search, the gh api fallback, attachments, discussions, sub-issues and blocked-by links, remote file reads, PR event streaming, and worktrees.",
   "author": {
     "name": "GitHub Inc.",
     "url": "https://github.com/cli"

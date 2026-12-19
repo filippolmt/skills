@@ -1,0 +1,11 @@
+{
+  "name": "taste-copywriting",
+  "version": "2.6.0+catalog.7de35f0ae302.5c86686c902c",
+  "description": "Write or edit website and interface copy in plain language — landing pages, portfolios, product descriptions, navigation, buttons, forms, errors and dashboards — independently of the design skill.",
+  "author": {
+    "name": "Leon Lin",
+    "url": "https://github.com/Leonxlnx"
+  },
+  "repository": "https://github.com/Leonxlnx/taste-skill",
+  "skills": "./skills/"
+}
