@@ -9,7 +9,6 @@
     "github-actions"
   ],
   "platformAutomerge": true,
-  "assignees": ["filippolmt"],
   "prHourlyLimit": 0,
   "customManagers": [
     {
@@ -55,6 +54,7 @@
         "git-refs"
       ],
       "automerge": true,
+      "assignees": ["filippolmt"],
       "automergeType": "pr",
       "automergeStrategy": "squash"
     },
@@ -70,6 +70,7 @@
         "patch"
       ],
       "automerge": true,
+      "assignees": ["filippolmt"],
       "automergeType": "pr",
       "automergeStrategy": "squash"
     },
@@ -86,6 +87,7 @@
         "patch"
       ],
       "automerge": true,
+      "assignees": ["filippolmt"],
       "automergeType": "pr",
       "automergeStrategy": "squash"
     },
