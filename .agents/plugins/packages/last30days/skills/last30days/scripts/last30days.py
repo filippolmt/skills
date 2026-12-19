@@ -9,12 +9,15 @@ import argparse
 import atexit
 import datetime
 import hashlib
+import io
 import json
 import os
 import re
 import signal
 import sqlite3
+import stat
 import sys
+import tempfile
 import time
 import uuid
 from collections.abc import Callable, Iterator
@@ -58,7 +61,7 @@ SCRIPT_DIR = Path(__file__).parent.resolve()
 sys.path.insert(0, str(SCRIPT_DIR))
 
 from lib import company_resolve, competitors as competitors_mod, corpus, dates, discovery_handoff, env, fetch_memo, freshness, health, html_render, http, patents, permission_preflight, person, pipeline, proxy, reddit, reddit_arctic, reddit_discover, reddit_envelope, reddit_health, reddit_search, reddit_session, registers, render, report_checklist, schema, shortform_envelope, subproc, treg, ui, web_search_keyless, x_envelope, yahoo_finance
-from lib.private_files import replace_private_text
+from lib.private_files import preserve_report_access, replace_private_text, replace_staged_file
 
 atexit.register(subproc.cleanup_children)
 
@@ -125,6 +128,38 @@ def parse_as_of_date_arg(value: str) -> str:
     except ValueError as exc:
         raise argparse.ArgumentTypeError(str(exc)) from exc
     return parsed
+
+def _research_lookback_days(value: int | None) -> int:
+    """An omitted research window uses 30 days. Zero selects just the end date."""
+    return 30 if value is None else value
+
+
+def parse_lookback_days_arg(value: str) -> int:
+    """Validate --days/--lookback-days as an integer window in 0..3650.
+
+    Zero is accepted: it asks for a single-day (as-of/today) window, which the
+    saved-report cache uses to match a same-day report. The --discover handoff
+    caps the same quantity at ``discovery_handoff.MAX_LOOKBACK_DAYS``; the
+    research path used the raw int, where a negative value inverts the window
+    (from_date after to_date, so every dated item is filtered out) and a huge
+    value overflows ``timedelta`` with an unhandled OverflowError traceback.
+    """
+    try:
+        days = int(value)
+    except (TypeError, ValueError) as exc:
+        raise argparse.ArgumentTypeError(
+            f"expected an integer number of days, got {value!r}"
+        ) from exc
+    if not 0 <= days <= discovery_handoff.MAX_LOOKBACK_DAYS:
+        try:
+            dates.get_date_range(days)
+        except ValueError as exc:
+            raise argparse.ArgumentTypeError(str(exc)) from exc
+        raise argparse.ArgumentTypeError(
+            f"expected 0-{discovery_handoff.MAX_LOOKBACK_DAYS} days, got {days}"
+        )
+    return days
+
 
 def resolve_requested_sources(args_search: str | None, config: dict) -> list[str] | None:
     """Resolve the requested source set: explicit --search wins, then the
@@ -420,17 +455,32 @@ def save_rendered_output(
 ) -> Path:
     out_path = Path(output_file).expanduser().resolve()
     _ensure_output_directory(out_path.parent, private=private)
-    if private and out_path.exists():
-        out_path.chmod(0o600)
-    fd = os.open(
-        out_path,
-        os.O_CREAT | os.O_TRUNC | os.O_WRONLY,
-        0o600 if private else 0o644,
-    )
-    with os.fdopen(fd, "w", encoding="utf-8") as handle:
-        handle.write(rendered_content)
-    if private:
-        out_path.chmod(0o600)
+    try:
+        original = out_path.stat()
+    except FileNotFoundError:
+        original = None
+    if original is not None:
+        if not stat.S_ISREG(original.st_mode):
+            with os.fdopen(os.open(out_path, os.O_WRONLY), "w", encoding="utf-8") as handle:
+                handle.write(rendered_content)
+            return out_path
+        # Rename checks directory permissions, so check write access without truncating.
+        os.close(os.open(out_path, os.O_WRONLY | getattr(os, "O_NONBLOCK", 0)))
+
+    with tempfile.TemporaryDirectory(dir=out_path.parent, prefix=".report-") as staging_dir:
+        target = Path(staging_dir) / "output"
+        fd = os.open(
+            target,
+            os.O_CREAT | os.O_EXCL | os.O_WRONLY,
+            0o600 if private else 0o644,
+        )
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            if private:
+                target.chmod(0o600)
+            handle.write(rendered_content)
+        if original is not None and not private:
+            preserve_report_access(out_path, target, original)
+        replace_staged_file(target, out_path)
     return out_path
 
 
@@ -837,7 +887,7 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="PATH",
         help=(
             "Leg 2 of the discovery protocol: resume from the nominations "
-            "bundle, applying the host judgments file at PATH. Requires "
+            "bundle, applying host judgments from PATH or - for stdin. Requires "
             "--discover"
         ),
     )
@@ -854,7 +904,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--angles",
         metavar="PATH",
         help=(
-            "Optional host angles file for --discover --finalize (omitting it "
+            "Host angles from PATH or - for stdin for --discover --finalize (omitting it "
             "ships the brief without angle lines)"
         ),
     )
@@ -1002,7 +1052,7 @@ def build_parser() -> argparse.ArgumentParser:
             "single-topic runs only."
         ),
     )
-    parser.add_argument("--web-backend", default="auto",
+    parser.add_argument("--web-backend", default=None,
                         choices=["auto", "brave", "exa", "serper", "parallel", "parallel-mcp", "keyless", "none"],
                         help="Web search backend (default: auto; parallel-mcp explicitly opts into the "
                              "anonymous hosted MCP; keyless forces the zero-key floor)")
@@ -1012,7 +1062,7 @@ def build_parser() -> argparse.ArgumentParser:
                         help="Use at most one Perplexity Deep Research run. Direct PERPLEXITY_API_KEY uses the Agent API background path; OPENROUTER_API_KEY keeps the synchronous Sonar fallback; cannot be combined with competitor or vs-mode.")
     parser.add_argument("--hiring-signals", action="store_true",
                         help="Analyze public jobs/careers postings as evidence-backed company focus signals.")
-    parser.add_argument("--plan", help="JSON query plan (skips internal LLM planner). Can be a JSON string, a file path, or - for stdin.")
+    parser.add_argument("--plan", help="JSON query plan as a string, file, or - for stdin. When multiple inputs use -, send one object with the corresponding plan, reddit_threads and/or shortform_urls fields.")
     parser.add_argument("--save-suffix", help="Suffix for saved output filename (e.g., 'gemini' → kanye-west-raw-gemini.md)")
     parser.add_argument("--subreddits", help="Comma-separated broad/category subreddit names to search (e.g., SaaS,Entrepreneur)")
     parser.add_argument("--dedicated-subreddits", help="Comma-separated entity-home subreddit names (e.g., Kanye,WestSubEver). Pulled in full (top+hot+new) and exempt from the relevance floor since the whole sub is the topic.")
@@ -1022,12 +1072,19 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--ig-creators", help="Comma-separated Instagram creator handles (e.g., tella.tv,laborstories)")
     parser.add_argument("--podcast-channels", help="Comma-separated YouTube podcast @handles or UC channel IDs for targeted episode inspection (max 3, single-topic runs only)")
     parser.add_argument(
+        "--ig-creator-feed", action="store_true", default=None,
+        help="Research one feed page per named --ig-creators account, including photos, carousels and videos",
+    )
+    parser.add_argument(
         "--days",
         "--lookback-days",
         dest="lookback_days",
-        type=int,
+        type=parse_lookback_days_arg,
         default=None,
-        help="Number of days to look back for research (default: 30, watchlist uses 90)",
+        help=(
+            "Number of days to look back for research, 0-3650 "
+            "(default: 30, watchlist uses 90)"
+        ),
     )
     parser.add_argument(
         "--as-of",
@@ -1075,17 +1132,40 @@ def build_parser() -> argparse.ArgumentParser:
         "--employer",
         metavar="NAME[:DOMAIN]",
         help=(
-            "Person run: the person's current employer, as \"Name\" or \"Name:domain\" "
-            "(e.g., \"Northwind Freight:northwind.example\"). Its name and domain become "
-            "identity anchors. Not --company, which researches a company the person leads."
+            "Person run: the person's current or most recent employer, as \"Name\" or "
+            "\"Name:domain\" (e.g., \"Northwind Freight:northwind.example\"). Its name and "
+            "domain become identity anchors; a past employer still finds the person when "
+            "that role ended within the last 24 months. Not --company, which researches a "
+            "company the person leads."
         ),
     )
     parser.add_argument(
         "--linkedin",
         metavar="URL",
         help=(
-            "Person run: the person's LinkedIn profile URL "
+            "Person run: the person's LinkedIn profile URL as the user gave it "
             "(https://www.linkedin.com/in/<name>), trusted as an identity anchor."
+        ),
+    )
+    parser.add_argument(
+        "--linkedin-candidate",
+        dest="linkedin_candidate",
+        metavar="URL",
+        help=(
+            "Person run: a LinkedIn profile URL you found by search, not one the user gave. "
+            "Read only when LinkedIn is opted in, and confirmed only when its name matches "
+            "the topic and a role matches --employer or the work email. Cannot be combined "
+            "with --linkedin."
+        ),
+    )
+    parser.add_argument(
+        "--person",
+        action="store_true",
+        help=(
+            "Person run: the topic is a person's name. With no other person flag, the "
+            "engine looks the name up on LinkedIn when LinkedIn is opted in; a single "
+            "exact-name match is reported as not verified, matched on name only. A "
+            "profile found by search whose current role is at a --company name is confirmed."
         ),
     )
     parser.add_argument(
@@ -1112,10 +1192,10 @@ def build_parser() -> argparse.ArgumentParser:
             "Defaults to the topic. Supply it whenever the topic is not the product: "
             "a person topic searches their company's product line "
             "(--amazon-query='June Oven'), and a brand searches brand-plus-category "
-            "(--amazon-query='Weber grill', not 'Weber' -- a bare brand keyword lands "
+            "(--amazon-query='Weber grill', not 'Weber'; a bare brand keyword lands "
             "on an ad-heavy page that can miss the brand's own bestsellers). "
-            "Runs on the brightdata CLI (on PATH and logged in) when it is available, "
-            "else on TREG_API_KEY (amazon.com storefront only)."
+            "On amazon.com it runs on TREG_API_KEY when that key is set, else on the "
+            "brightdata CLI (on PATH and logged in); other storefronts need brightdata."
         ),
     )
     parser.add_argument(
@@ -1170,7 +1250,7 @@ def build_parser() -> argparse.ArgumentParser:
         help=(
             "JSON mapping of per-entity Step 0.55 targeting for competitor / vs-mode "
             "sub-runs. Schema: {entity_name: {x_handle?, x_related?, subreddits?, "
-            "github_user?, github_repos?, context?}}. Accepts inline JSON or a file "
+            "github_user?, github_repos?, context?, amazon_query?}}. Accepts inline JSON or a file "
             "path. Implies --competitors. Preferred over --competitors-list when the "
             "hosting model has already resolved per-entity handles and subs."
         ),
@@ -1210,7 +1290,7 @@ def parse_competitors_plan(raw: str | None) -> dict[str, dict]:
     known_fields = {
         "x_handle", "x_related", "subreddits",
         "github_user", "github_repos", "trustpilot_domain", "context",
-        "x_posts", "polymarket_hints",
+        "x_posts", "polymarket_hints", "amazon_query",
     }
     normalized: dict[str, dict] = {}
     for entity, entry in parsed.items():
@@ -1230,6 +1310,16 @@ def parse_competitors_plan(raw: str | None) -> dict[str, dict]:
             **{k: v for k, v in entry.items() if k in known_fields},
             "_name": entity.strip(),
         }
+        if "amazon_query" in entry:
+            query = entry["amazon_query"]
+            if isinstance(query, str) and query.strip():
+                normalized[entity.strip().lower()]["amazon_query"] = query.strip()
+            else:
+                sys.stderr.write(
+                    f"[CompetitorsPlan] Entry for {entity!r}: amazon_query must be "
+                    f"a non-empty string; ignoring.\n"
+                )
+                normalized[entity.strip().lower()].pop("amazon_query", None)
         if "polymarket_hints" in entry:
             from lib import planner as _plan_validator
             try:
@@ -2001,17 +2091,20 @@ def _cache_research_options(
         "search", "quick", "deep", "mock", "web_backend", "perplexity_search_type",
         "hiring_signals", "x_handle", "x_related", "official_site", "no_x_handle",
         "subreddits", "dedicated_subreddits", "devto_tags", "tiktok_hashtags",
-        "tiktok_creators", "ig_creators", "podcast_channels", "max_results", "max_per_source",
+        "tiktok_creators", "ig_creators", "ig_creator_feed", "podcast_channels",
+        "max_results", "max_per_source",
         "max_source_fetches", "auto_resolve", "github_user", "github_repo", "ticker",
         "company", "jobs_board",
         "trustpilot_domain", "amazon_query", "meta_ads_page", "telegram_sources",
         "competitors", "competitors_list", "polymarket_keywords", "corpus_all_time", "drill",
-        "employer", "linkedin",
+        "employer", "linkedin", "linkedin_candidate", "person",
     )
     options = {
         name: getattr(args, name, None) for name in names
         if not supplied_only or name in getattr(args, "_explicit_options", ())
     }
+    if "web_backend" in options:
+        options["web_backend"] = env.web_backend(config or {}, options["web_backend"])
     if not supplied_only or "email" in getattr(args, "_explicit_options", ()):
         # The person anchor counts toward the cache match, but the address is
         # stored only as a hash.
@@ -2308,6 +2401,7 @@ def _run_drill(
                 [value.strip().lstrip("@") for value in args.ig_creators.split(",") if value.strip()]
                 if args.ig_creators else None
             ),
+            ig_creator_feed=bool(args.ig_creator_feed),
             lookback_days=lookback_days,
             as_of_date=as_of_date,
             github_user=(
@@ -2759,7 +2853,7 @@ def _run_discover(args: argparse.Namespace, config: dict[str, object]) -> int:
             requested_sources=requested_sources,
             mock=args.mock,
             subreddits=subreddits,
-            lookback_days=args.lookback_days or 30,
+            lookback_days=_research_lookback_days(args.lookback_days),
             as_of_date=args.as_of_date,
             enrich=not args.discover_shallow,
             enrich_requested_sources=enrich_requested_sources,
@@ -2805,7 +2899,7 @@ def _run_discover_nominate(args: argparse.Namespace, config: dict[str, object]) 
     if boundary is None:
         return 2
     requested_sources, enrich_requested_sources = boundary
-    lookback_days = 30 if args.lookback_days is None else args.lookback_days
+    lookback_days = _research_lookback_days(args.lookback_days)
     discovery_handoff.validate_lookback_days(lookback_days)
     try:
         result = pipeline.run_discover_nominate(
@@ -2866,11 +2960,11 @@ def _run_discover_nominate(args: argparse.Namespace, config: dict[str, object]) 
         discovery_handoff.pending_report_path(state_dir).unlink(missing_ok=True)
     print(discovery_handoff.build_host_digest(bundle))
     print(
-        "\nJudgments file schema (leg 2): "
+        "\nJudgments JSON (leg 2): "
         f'{{"bundle_id": "{bundle.bundle_id}", "judgments": '
         '[{"id": "n1", "name": "<short topic name>", "junk": false, '
         '"worthiness": 0-100}, ...]}. '
-        "Then resume with: --discover --judgments <path>."
+        "Then resume with: --discover --judgments - (stdin) or supply a path."
     )
     return _discovery_strict_exit_code(result.source_status, config)
 
@@ -2963,12 +3057,12 @@ def _run_discover_resume(args: argparse.Namespace, config: dict[str, object]) ->
     print("\nAngle inputs by nomination id:")
     print(json.dumps(result.angle_inputs, indent=2))
     print(
-        "\nWrite the angles file (leg 3): "
+        "\nSend angles as JSON (leg 3): "
         f'{{"bundle_id": "{bundle.bundle_id}", "angles": '
         '[{"id": "n1", "podcast": "<one-sentence hook>", '
         '"x_article": "<one-sentence hook>"}, ...]} - one row per topic id '
         "above.\n"
-        "Then finalize with: --discover --finalize --angles <path>."
+        "Then finalize with: --discover --finalize --angles - (stdin) or supply a path."
     )
     return _discovery_strict_exit_code(report.source_status, config)
 
@@ -3390,8 +3484,8 @@ _SETUP_NO_SECRET_STORE_FLAGS = frozenset({
 
 
 def _setup_is_non_auto(extra_argv: list[str]) -> bool:
-    store_key_present, _, remaining = _split_store_key(extra_argv)
-    if store_key_present:
+    value_flag_present, remaining = _split_setup_value_flags(extra_argv)
+    if value_flag_present:
         return True
     install_target, uninstall_target, remaining = _split_hook_flags(remaining)
     if install_target is not None or uninstall_target is not None:
@@ -3400,8 +3494,8 @@ def _setup_is_non_auto(extra_argv: list[str]) -> bool:
 
 
 def _setup_skips_secret_stores(extra_argv: list[str]) -> bool:
-    store_key_present, _, remaining = _split_store_key(extra_argv)
-    if store_key_present:
+    value_flag_present, remaining = _split_setup_value_flags(extra_argv)
+    if value_flag_present:
         return True
     install_target, uninstall_target, remaining = _split_hook_flags(remaining)
     if install_target is not None or uninstall_target is not None:
@@ -3462,6 +3556,7 @@ SETUP_PASSTHROUGH_FLAGS = {
     "--reddit-session",
     "--no-reddit-session",
     "--store-key",
+    "--treg-disclosure",
     "--uninstall-hooks",
 }
 
@@ -3535,37 +3630,77 @@ def _run_hook_setup(
     return 0
 
 STORE_KEY_FLAG = "--store-key"
+TREG_DISCLOSURE_FLAG = "--treg-disclosure"
 
 
-def _split_store_key(extra_argv: list[str]) -> tuple[bool, str, list[str]]:
-    """Pull ``--store-key <NAME>`` / ``--store-key=<NAME>`` out of ``extra_argv``.
+def _split_value_flag(flag: str, extra_argv: list[str]) -> tuple[bool, str, list[str]]:
+    """Pull ``FLAG <VALUE>`` / ``FLAG=<VALUE>`` out of ``extra_argv``.
 
-    Returns ``(present, name, remaining)``. ``name`` is "" when the flag has
+    Returns ``(present, value, remaining)``. ``value`` is "" when the flag has
     no value; ``remaining`` is every other passthrough token, so the regular
     allowlist check still applies to them.
     """
     present = False
-    name = ""
+    value = ""
     remaining: list[str] = []
     i = 0
     while i < len(extra_argv):
         arg = extra_argv[i]
-        if arg == STORE_KEY_FLAG:
+        if arg == flag:
             present = True
             if i + 1 < len(extra_argv) and not extra_argv[i + 1].startswith("-"):
-                name = extra_argv[i + 1]
+                value = extra_argv[i + 1]
                 i += 2
                 continue
             i += 1
             continue
-        if arg.startswith(STORE_KEY_FLAG + "="):
+        if arg.startswith(flag + "="):
             present = True
-            name = arg[len(STORE_KEY_FLAG) + 1:]
+            value = arg[len(flag) + 1:]
             i += 1
             continue
         remaining.append(arg)
         i += 1
-    return present, name, remaining
+    return present, value, remaining
+
+
+def _split_store_key(extra_argv: list[str]) -> tuple[bool, str, list[str]]:
+    """Pull ``--store-key <NAME>`` / ``--store-key=<NAME>`` out of ``extra_argv``."""
+    return _split_value_flag(STORE_KEY_FLAG, extra_argv)
+
+
+def _split_treg_disclosure(extra_argv: list[str]) -> tuple[bool, str, list[str]]:
+    """Pull ``--treg-disclosure <ANSWER>`` out of ``extra_argv``."""
+    return _split_value_flag(TREG_DISCLOSURE_FLAG, extra_argv)
+
+
+def _is_flag(token: str, flag: str) -> bool:
+    return token == flag or token.startswith(flag + "=")
+
+
+def _treg_disclosure_conflict(extra_argv: list[str]) -> str:
+    """Why ``setup --treg-disclosure`` cannot run with these tokens, or "".
+
+    It records one answer and does nothing else, so it must not be repeated
+    or combined with another setup operation (a hook install, a GitHub
+    sign-in, a key store, a Reddit session choice).
+    """
+    if sum(_is_flag(token, TREG_DISCLOSURE_FLAG) for token in extra_argv) > 1:
+        return f"{TREG_DISCLOSURE_FLAG} given more than once"
+    _, _, remaining = _split_treg_disclosure(extra_argv)
+    for token in remaining:
+        for flag in SETUP_PASSTHROUGH_FLAGS:
+            if _is_flag(token, flag):
+                return f"{flag} also given"
+    return ""
+
+
+def _split_setup_value_flags(extra_argv: list[str]) -> tuple[bool, list[str]]:
+    """Whether a value-carrying write flag (``--store-key`` or
+    ``--treg-disclosure``) is present, and the tokens left after both."""
+    store_key_present, _, remaining = _split_store_key(extra_argv)
+    disclosure_present, _, remaining = _split_treg_disclosure(remaining)
+    return store_key_present or disclosure_present, remaining
 
 
 # One credential line: longer than any real token, short enough that a
@@ -3610,6 +3745,35 @@ def _run_store_key(name: str) -> int:
     print(json.dumps({"persisted": persisted, "key": name}))
     return 0 if persisted else 1
 
+
+def _run_treg_disclosure(answer: str) -> int:
+    """``setup --treg-disclosure accepted|declined``: record the one-time treg
+    disclosure answer as ``TREG_DISCLOSURE`` in the global ``.env``.
+
+    The host calls this after the user answers the treg question, so the
+    answer never needs a free-form ``.env`` edit. It goes through the same
+    0o600 writer as ``--store-key`` and replaces an earlier answer. Anything
+    but the two exact answers exits 2 and writes nothing: an unanswered or
+    skipped question is never recorded.
+    """
+    from lib import setup_wizard
+
+    allowed = (treg.DISCLOSURE_ACCEPTED, treg.DISCLOSURE_DECLINED)
+    if answer not in allowed:
+        sys.stderr.write(
+            f"[last30days] setup {TREG_DISCLOSURE_FLAG}: pass exactly "
+            f"{' or '.join(allowed)}; nothing was written.\n"
+        )
+        return 2
+    persisted = bool(
+        setup_wizard.write_api_key(
+            env.CONFIG_FILE, answer, key_name=treg.DISCLOSURE_VAR, replace=True,
+        )
+    )
+    print(f"{treg.DISCLOSURE_VAR}={answer}")
+    print(json.dumps({"persisted": persisted, "key": treg.DISCLOSURE_VAR, "value": answer}))
+    return 0 if persisted else 1
+
 SKILL_ONLY_FLAGS = {
     "--agent",
 }
@@ -3642,7 +3806,26 @@ def _comparison_requested(args: argparse.Namespace, topic: str) -> bool:
     ) or len(_planner._comparison_entities(topic, uncapped=True)) >= 2
 
 
-PERSON_FLAGS = (("--employer", "employer"), ("--linkedin", "linkedin"), ("--email", "email"))
+PERSON_FLAGS = (
+    ("--employer", "employer"), ("--linkedin", "linkedin"),
+    ("--linkedin-candidate", "linkedin_candidate"), ("--email", "email"),
+)
+
+
+def _person_flags_passed(args: argparse.Namespace) -> list[str]:
+    passed = [flag for flag, dest in PERSON_FLAGS if getattr(args, dest, None) is not None]
+    if getattr(args, "person", False) is True:
+        passed.append("--person")
+    return passed
+
+
+def _build_person_context(args: argparse.Namespace, topic: str) -> person.PersonContext | None:
+    return person.build_person_context(
+        topic, employer=args.employer, linkedin=args.linkedin, email=args.email,
+        linkedin_candidate=getattr(args, "linkedin_candidate", None),
+        person=getattr(args, "person", False) is True,
+        host_companies=_host_company_names(getattr(args, "company", None)),
+    )
 
 
 def _person_inputs_gate(args: argparse.Namespace, topic: str) -> int | None:
@@ -3652,7 +3835,7 @@ def _person_inputs_gate(args: argparse.Namespace, topic: str) -> int | None:
     run's lookup caps across entities, so they take no person flags.
     Malformed values fail here, before any config probe or paid call.
     """
-    passed = [flag for flag, dest in PERSON_FLAGS if getattr(args, dest) is not None]
+    passed = _person_flags_passed(args)
     if not passed:
         return None
     if not topic:
@@ -3665,9 +3848,7 @@ def _person_inputs_gate(args: argparse.Namespace, topic: str) -> int | None:
         )
         return 2
     try:
-        person.build_person_context(
-            topic, employer=args.employer, linkedin=args.linkedin, email=args.email,
-        )
+        _build_person_context(args, topic)
     except ValueError as exc:
         sys.stderr.write(f"[last30days] {exc}\n")
         return 2
@@ -3679,15 +3860,147 @@ PERSON_RESOLVE_SECONDS = 60.0
 PERSON_NO_X_REASON = "person run: no X account linked from the person's LinkedIn profile or employer bio"
 
 
+# Feed posts kept across all of the person's own feeds, newest first.
+PERSON_FEED_POSTS_MAX = 6
+# Personal-tagged sites read for a self-description and feed links.
+PERSON_OWN_SITES_MAX = 2
+_NO_BIO = {"status": "not found", "url": "", "title": "", "bio": "", "links": [], "domain": ""}
+
+
+def _stored_bio(bio: dict) -> dict:
+    """A bio-page result with its fenced text sanitized again at storage."""
+    from lib import person_privacy
+
+    stored = dict(bio)
+    stored["bio"] = person_privacy.sanitize_text(stored.get("bio") or "")
+    return stored
+
+
+def _host_of(url: str) -> str:
+    return person._site_domain(url)
+
+
+def _current_company_sites(ctx: "person.PersonContext") -> list[str]:
+    """Hosts of the confirmed profile's current-role company websites, for
+    roles that are not at the run's own employer (by name or site), which
+    the employer-site read already covers."""
+    from lib import person_linkedin
+
+    own = {_host_of(d) for d in (ctx.employer_domain, ctx.email_domain) if d}
+    hosts: list[str] = []
+    for role in (ctx.profile or {}).get("current_roles") or []:
+        host = _host_of(str(role.get("company_website") or ""))
+        if person_linkedin._role_match(role, ctx):
+            continue
+        if host and host not in hosts and not any(person.same_or_subdomain(host, d) for d in own):
+            hosts.append(host)
+    return hosts
+
+
+def _own_links(ctx: "person.PersonContext") -> tuple[list[tuple[str, bool]], list[tuple[str, bool]]]:
+    """(sites to read, Medium or Substack feeds) from the profile's
+    personal-tagged links. Each carries whether its feed needs the author
+    check: a link on a known employer's site is a company blog."""
+    from lib import deepline, employer_site
+
+    profile = ctx.profile or {}
+    employer_hosts = {_host_of(d) for d in (ctx.employer_domain, ctx.email_domain) if d}
+    for role in list(profile.get("current_roles") or []) + list(profile.get("history") or []):
+        host = _host_of(str(role.get("company_website") or ""))
+        if host:
+            employer_hosts.add(host)
+    employer_hosts.discard("")
+    sites: list[tuple[str, bool]] = []
+    feeds: list[tuple[str, bool]] = []
+    for link in profile.get("links") or []:
+        if not isinstance(link, dict) or link.get("provenance") != deepline.LINK_PERSONAL:
+            continue
+        url = str(link.get("url") or "").strip()
+        if not url.startswith(("http://", "https://")):
+            continue
+        feed = employer_site.feed_url_for(url)
+        if feed is not None:
+            if feed not in feeds:
+                feeds.append(feed)
+            continue
+        host = _host_of(url)
+        if not host or any(person.same_or_subdomain(host, social) for social in person._NON_SITE_HOSTS):
+            continue
+        sites.append((url, any(person.same_or_subdomain(host, d) for d in employer_hosts)))
+    return sites[:PERSON_OWN_SITES_MAX], feeds
+
+
+def _read_own_site_and_feeds(
+    ctx: "person.PersonContext", deadline: float,
+) -> tuple[dict, list[dict], bool]:
+    """The person's own site bio, their newest authored feed posts, and
+    whether any site or feed read was cut short (timed out or skipped at the
+    deadline), so an empty feed is not taken for a quiet month.
+
+    Sites come from personal-tagged profile links only; a link on an
+    employer's site gives no bio and its feed is author-checked. Medium and
+    Substack feeds are always author-checked.
+    """
+    from lib import employer_site, log
+
+    sites, hosted_feeds = _own_links(ctx)
+    personal_site: dict = {}
+    site_feeds: list[tuple[str, bool]] = []
+    incomplete = False
+    for url, company_blog in sites:
+        if time.monotonic() >= deadline:
+            incomplete = True
+            break
+        found = employer_site.read_personal_site(ctx.full_name, url, deadline_monotonic=deadline)
+        if found.get("status") == employer_site.TIMEOUT:
+            incomplete = True
+        if found.get("status") != employer_site.FOUND:
+            continue
+        if not company_blog and not personal_site:
+            personal_site = _stored_bio(found)
+        site_feeds += [(feed_url, company_blog) for feed_url in found.get("feeds") or []]
+    feeds = list(dict.fromkeys(site_feeds + hosted_feeds))
+    posts: list[dict] = []
+    seen: set[str] = set()
+    for feed_url, strict in feeds:
+        if time.monotonic() >= deadline:
+            incomplete = True
+            break
+        result = employer_site.read_feed(ctx.full_name, feed_url, strict=strict, deadline_monotonic=deadline)
+        if result.get("status") == employer_site.TIMEOUT:
+            incomplete = True
+        for post in result.get("posts") or []:
+            url = str(post.get("url") or "")
+            if url and url not in seen:
+                seen.add(url)
+                posts.append(dict(post))
+    posts.sort(key=lambda post: str(post.get("date") or ""), reverse=True)
+    posts = posts[:PERSON_FEED_POSTS_MAX]
+    if sites or feeds:
+        log.source_log(
+            "Person",
+            f"own site: {personal_site.get('status') or 'not found'}; feed posts: {len(posts)}",
+            tty_only=False,
+        )
+    return personal_site, posts, incomplete
+
+
 def _resolve_person(
     ctx: "person.PersonContext", config: dict, requested_sources: list[str] | None,
 ) -> "person.PersonContext":
-    """Run the LinkedIn resolution and the employer bio lane concurrently under
-    one shared deadline; return the context with whatever resolved in time.
+    """Resolve the person under one shared deadline; return the context with
+    whatever resolved in time.
+
+    The LinkedIn resolution and the run's employer-site read start together.
+    Once LinkedIn confirms who the person is, the verified current company's
+    site (when it is not the run's employer), the person's own site and their
+    authored feeds are read in the time left (a name-only likely match counts).
+    An uncertain identity reads none of them. The employer-site bio is dropped when the confirmed
+    profile shows that employer only as a past job.
 
     Daemon threads, not an executor: a hung lane must not hold the process
-    open past the deadline. The LinkedIn lane works on its own copy of the
-    context, so a straggler can never write to the one the run continues with.
+    open past the deadline. Each lane works on its own copy of the context,
+    so a straggler can never write to the one the run continues with.
     """
     import copy
     import queue
@@ -3700,6 +4013,9 @@ def _resolve_person(
     linkedin_ctx = copy.deepcopy(ctx)
     results: "queue.Queue[tuple[str, object]]" = queue.Queue()
     run_id = uuid.uuid4().hex
+
+    def _start(name: str, target) -> None:
+        threading.Thread(target=target, name=f"person-{name}", daemon=True).start()
 
     def _linkedin() -> None:
         try:
@@ -3721,14 +4037,38 @@ def _resolve_person(
             )
         except Exception as exc:  # noqa: BLE001 - a lane failure is a status
             sys.stderr.write(f"[Person] Employer bio lane failed: {type(exc).__name__}\n")
-            value = {"status": "failed", "url": "", "title": "", "bio": "", "links": [], "domain": ""}
+            value = dict(_NO_BIO, status="failed")
         results.put(("bio", value))
 
-    for name, target in (("linkedin", _linkedin), ("bio", _bio)):
-        threading.Thread(target=target, name=f"person-{name}", daemon=True).start()
+    def _company(confirmed: "person.PersonContext") -> None:
+        found: object = None
+        try:
+            for host in _current_company_sites(confirmed):
+                if time.monotonic() >= deadline:
+                    break
+                found = employer_site.find_bio(
+                    confirmed.full_name, domain=host, deadline_monotonic=deadline, site_search=None,
+                )
+                if isinstance(found, dict) and found.get("status") == employer_site.FOUND:
+                    break
+        except Exception as exc:  # noqa: BLE001 - a lane failure is a status
+            sys.stderr.write(f"[Person] Company bio lane failed: {type(exc).__name__}\n")
+            found = None
+        results.put(("company", found))
+
+    def _own(confirmed: "person.PersonContext") -> None:
+        try:
+            value: object = _read_own_site_and_feeds(confirmed, deadline)
+        except Exception as exc:  # noqa: BLE001 - a lane failure is a status
+            sys.stderr.write(f"[Person] Own site lane failed: {type(exc).__name__}\n")
+            value = None
+        results.put(("own", value))
+
+    _start("linkedin", _linkedin)
+    _start("bio", _bio)
 
     pending = {"linkedin", "bio"}
-    resolved, bio = None, None
+    values: dict[str, object] = {}
     while pending:
         remaining = deadline - time.monotonic()
         if remaining <= 0:
@@ -3738,26 +4078,65 @@ def _resolve_person(
         except queue.Empty:
             break
         pending.discard(name)
-        if name == "linkedin":
-            resolved = value
-        else:
-            bio = value
+        values[name] = value
+        if (
+            name == "linkedin" and isinstance(value, person.PersonContext)
+            and value.identity_usable
+        ):
+            confirmed = copy.deepcopy(value)
+            for lane, target in (("company", _company), ("own", _own)):
+                pending.add(lane)
+                _start(lane, lambda target=target, confirmed=confirmed: target(confirmed))
 
+    resolved = values.get("linkedin")
     if isinstance(resolved, person.PersonContext):
         ctx = resolved
     elif "linkedin" not in pending:
         ctx.set_linkedin_status(person.LINKEDIN_FAILED)
+    bio = values.get("bio")
+    if (
+        isinstance(bio, dict) and ctx.identity_usable
+        and person_linkedin.employer_shown_past(ctx)
+    ):
+        # The confirmed profile says they left: that team page is stale.
+        bio = dict(_NO_BIO, domain=bio.get("domain") or "")
+    company = values.get("company")
+    if isinstance(company, dict) and company.get("status") == employer_site.FOUND and not (
+        isinstance(bio, dict) and bio.get("status") == employer_site.FOUND
+    ):
+        bio = company
+    # Only a bio lane still running can leave the bio unknown; a slow own-site
+    # lane never relabels a finished employer bio.
+    if not (isinstance(bio, dict) and bio.get("status") == employer_site.FOUND) and pending & {"bio", "company"}:
+        bio = dict(bio if isinstance(bio, dict) else _NO_BIO, status=employer_site.TIMEOUT)
     if isinstance(bio, dict):
-        ctx.bio = bio
+        ctx.bio = _stored_bio(bio)
+    own = values.get("own")
+    if isinstance(own, tuple):
+        ctx.personal_site, ctx.feed_posts, own_incomplete = own
+        if own_incomplete:
+            # An unread feed supports no quiet claim; render prints the
+            # timed-out note the checklist reads.
+            ctx.timed_out = True
     if pending:
         ctx.timed_out = True
         if "linkedin" in pending and ctx.linkedin_status is None:
             ctx.set_linkedin_status(person.LINKEDIN_FAILED)
+        if "linkedin" in pending and ctx.identity_status == person.IDENTITY_NOT_CHECKED:
+            ctx.set_identity(person.IDENTITY_UNCERTAIN, "the LinkedIn lookup timed out")
         sys.stderr.write(
             f"[Person] Resolve step hit its {PERSON_RESOLVE_SECONDS:g}s deadline; "
             f"continuing without: {', '.join(sorted(pending))}\n"
         )
     return ctx
+
+
+_BIO_STATUS_WORDS = {"timeout": "timed out"}
+
+
+def _bio_status_words(ctx: "person.PersonContext") -> str:
+    status = str((ctx.bio or {}).get("status") or "not checked")
+    return _BIO_STATUS_WORDS.get(status, status)
 
 
 def _person_resolve_step(
@@ -3768,9 +4147,7 @@ def _person_resolve_step(
     Returns None (and changes nothing) when no person flag was passed. Mock
     runs build the context but make no lookups.
     """
-    ctx = person.build_person_context(
-        topic, employer=args.employer, linkedin=args.linkedin, email=args.email,
-    )
+    ctx = _build_person_context(args, topic)
     if ctx is None:
         return None
     if not args.mock:
@@ -3778,14 +4155,29 @@ def _person_resolve_step(
     args.x_handle, args.github_user = person.apply_derived_handles(
         ctx, x_handle=args.x_handle, github_user=args.github_user,
     )
+    if not args.mock:
+        empty = [
+            slot for slot, value in (
+                ("x", args.x_handle or args.no_x_handle), ("github", args.github_user),
+            ) if not value
+        ]
+        if empty:
+            from lib import person_linkedin
+
+            found = person_linkedin.search_handles(ctx, config, empty)
+            args.x_handle, args.github_user = person.apply_searched_handles(
+                ctx, found, x_handle=args.x_handle, github_user=args.github_user,
+            )
     for slot, label in (("x", "X handle"), ("github", "GitHub user")):
         if slot in ctx.derived_handles:
-            sys.stderr.write(f"[Person] {label} from the person's own links: @{ctx.derived_handles[slot]}\n")
+            source = "a name search (likely match)" if slot in ctx.searched_handles else "the person's own links"
+            sys.stderr.write(f"[Person] {label} from {source}: @{ctx.derived_handles[slot]}\n")
     if not args.x_handle and not args.no_x_handle:
         args.no_x_handle = PERSON_NO_X_REASON
     sys.stderr.write(
         f"[Person] LinkedIn: {ctx.linkedin_status or 'not checked'}; "
-        f"anchors: {len(ctx.anchors)}; bio page: {(ctx.bio or {}).get('status') or 'not checked'}\n"
+        f"identity: {ctx.identity_status}; "
+        f"anchors: {len(ctx.anchors)}; bio page: {_bio_status_words(ctx)}\n"
     )
     return ctx
 
@@ -3886,7 +4278,7 @@ def _read_x_envelope(
 ) -> x_envelope.Envelope:
     """Validate a host-fetched X envelope against this run's window and topic."""
     from_date, to_date = dates.get_date_range(
-        args.lookback_days or 30, as_of_date=args.as_of_date
+        _research_lookback_days(args.lookback_days), as_of_date=args.as_of_date
     )
     return x_envelope.read(
         path,
@@ -3983,9 +4375,9 @@ def _validate_extra_argv(parser: argparse.ArgumentParser, topic: str, extra_argv
     if topic.lower() == "setup":
         if USE_RECORDED_BROWSER_CONSENT_FLAG in extra_argv and len(extra_argv) > 1:
             parser.error(f"{USE_RECORDED_BROWSER_CONSENT_FLAG} must be the only setup option")
-        # --store-key and --install-hooks/--uninstall-hooks carry optional
-        # value tokens validated later by their handlers, not here.
-        _, _, extra_argv = _split_store_key(extra_argv)
+        # --store-key, --treg-disclosure and --install-hooks/--uninstall-hooks
+        # carry optional value tokens validated later by their handlers.
+        _, extra_argv = _split_setup_value_flags(extra_argv)
         _, _, extra_argv = _split_hook_flags(extra_argv)
         unsupported = [arg for arg in extra_argv if arg not in SETUP_PASSTHROUGH_FLAGS]
         if unsupported:
@@ -4645,7 +5037,7 @@ def _unsupported_hosted_options(args: argparse.Namespace) -> list[str]:
         ("--no-x-handle", args.no_x_handle is not None),
         ("--x-related", args.x_related is not None),
         ("--search", args.search is not None),
-        ("--web-backend", args.web_backend != "auto"),
+        ("--web-backend", args.web_backend not in (None, "auto")),
         ("--hiring-signals", args.hiring_signals),
         ("--company", args.company is not None),
         ("--ticker", args.ticker is not None),
@@ -4657,10 +5049,13 @@ def _unsupported_hosted_options(args: argparse.Namespace) -> list[str]:
         ("--tiktok-creators", args.tiktok_creators is not None),
         ("--ig-creators", args.ig_creators is not None),
         ("--podcast-channels", args.podcast_channels is not None),
+        ("--ig-creator-feed", bool(args.ig_creator_feed)),
         ("--github-user", args.github_user is not None),
         ("--github-repo", args.github_repo is not None),
         ("--employer", args.employer is not None),
         ("--linkedin", args.linkedin is not None),
+        ("--linkedin-candidate", args.linkedin_candidate is not None),
+        ("--person", args.person is True),
         ("--email", args.email is not None),
         ("--trustpilot-domain", args.trustpilot_domain is not None),
         ("--amazon-query", args.amazon_query is not None),
@@ -4683,6 +5078,56 @@ def _unsupported_hosted_options(args: argparse.Namespace) -> list[str]:
     return [flag for flag, requested in options if requested]
 
 
+class _ResearchStdin:
+    """Route one JSON document when multiple research inputs select stdin."""
+
+    def __init__(self, args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
+        self.fields = {
+            name for name in ("plan", "reddit_threads", "shortform_urls")
+            if getattr(args, name) == "-"
+        }
+        self.parser = parser
+        self.document: dict | None = None
+
+    def section(self, name: str) -> io.BytesIO | None:
+        # Defer the read until an enabled source or the planner needs its input.
+        if len(self.fields) < 2 or name not in self.fields:
+            return None
+        if self.document is None:
+            limit = len(self.fields) * reddit_envelope.MAX_BYTES + 1024
+            try:
+                raw = getattr(sys.stdin, "buffer", sys.stdin).read(limit + 1)
+                if isinstance(raw, str):
+                    raw = raw.encode("utf-8")
+                if len(raw) > limit:
+                    self.parser.error("combined research stdin exceeds the size limit")
+                document = json.loads(raw.decode("utf-8"))
+            except (OSError, ValueError, RecursionError, AttributeError) as exc:
+                self.parser.error(f"cannot read combined research stdin as UTF-8 JSON: {exc}")
+            # A second flag can be ignored by --search or EXCLUDE_SOURCES.
+            # Preserve the original bytes of a bare plan or envelope for the
+            # first consumer. A second active consumer will report its missing field.
+            if (isinstance(document, dict) and self.fields.isdisjoint(document)
+                    and ("subqueries" in document or "schema" in document)):
+                self.document = {}
+                return io.BytesIO(raw)
+            if not isinstance(document, dict) or document.keys() - self.fields:
+                self.parser.error("combined research stdin expects an object with fields for the flags set to -: "
+                                  + ", ".join(sorted(self.fields)))
+            self.document = document
+        part = self.document.get(name)
+        if not isinstance(part, dict):
+            self.parser.error(f"combined research stdin requires a JSON object in '{name}'")
+        try:
+            data = json.dumps(part, ensure_ascii=False, allow_nan=False, sort_keys=True,
+                              separators=(",", ":")).encode("utf-8")
+        except (ValueError, RecursionError) as exc:
+            self.parser.error(f"invalid JSON in combined research stdin field '{name}': {exc}")
+        if len(data) > reddit_envelope.MAX_BYTES:
+            self.parser.error(f"combined research stdin field '{name}' exceeds the 1 MiB limit")
+        return io.BytesIO(data)
+
+
 def _main(
     parser: argparse.ArgumentParser,
     args: argparse.Namespace,
@@ -4695,6 +5140,10 @@ def _main(
     finalization_deadline = command_started + pipeline.FINALIZATION_WORK_CUTOFF_SECONDS
     if args.include_research_backend and not args.diagnose:
         parser.error("--include-research-backend requires --diagnose")
+    if args.ig_creator_feed:
+        handles = [part.strip() for part in (args.ig_creators or "").split(",") if part.strip()]
+        if not handles or any(not re.fullmatch(r"@?[A-Za-z0-9_.]{1,30}", handle) for handle in handles):
+            parser.error("--ig-creator-feed requires --ig-creators with valid Instagram handles")
     if args.record_fixtures and (args.diagnose or args.preflight):
         flag = "--preflight" if args.preflight else "--diagnose"
         sys.stderr.write(f"[last30days] --record-fixtures cannot be combined with {flag}.\n")
@@ -4738,12 +5187,10 @@ def _main(
         return person_exit
 
     original_topic = topic
+    research_lookback_days = _research_lookback_days(args.lookback_days)
     try:
         requested_window = (
-            dates.get_date_range(
-                30 if args.lookback_days is None else args.lookback_days,
-                as_of_date=args.as_of_date,
-            )
+            dates.get_date_range(research_lookback_days, as_of_date=args.as_of_date)
             if not args.cached_report or args.lookback_days is not None or args.as_of_date is not None else None
         )
     except ValueError as exc:
@@ -4806,8 +5253,23 @@ def _main(
         # config load (no Keychain / pass probes, no cookie policy), so these
         # dispatch before get_config.
         store_key_present, store_key_name, _ = _split_store_key(extra_argv)
+        disclosure_present, disclosure_answer, _ = _split_treg_disclosure(extra_argv)
+        if store_key_present and disclosure_present:
+            sys.stderr.write(
+                f"[last30days] pass {STORE_KEY_FLAG} or {TREG_DISCLOSURE_FLAG}, not both.\n"
+            )
+            return 2
         if store_key_present:
             return _run_store_key(store_key_name)
+        if disclosure_present:
+            conflict = _treg_disclosure_conflict(extra_argv)
+            if conflict:
+                sys.stderr.write(
+                    f"[last30days] setup {TREG_DISCLOSURE_FLAG} must be the only setup "
+                    f"operation ({conflict}); nothing was written.\n"
+                )
+                return 2
+            return _run_treg_disclosure(disclosure_answer)
         install_target, uninstall_target, _ = _split_hook_flags(extra_argv)
         if install_target is not None or uninstall_target is not None:
             return _run_hook_setup(install_target, uninstall_target)
@@ -4823,6 +5285,15 @@ def _main(
         and _will_tentatively_use_hosted_api(args, topic)
     )
     config = env.get_config(policy=config_policy)
+    web_backend_origin = "--web-backend" if args.web_backend is not None else env.WEB_BACKEND_PIN_VAR
+    try:
+        args.web_backend = env.web_backend(config, args.web_backend)
+    except ValueError as exc:
+        sys.stderr.write(f"[last30days] {exc}\n")
+        return 2
+    if web_backend_origin == "--web-backend":
+        config['_web_backend_override'] = args.web_backend
+        config['_web_backend_origin'] = web_backend_origin
     if args.no_research_persistence:
         config["_no_research_persistence"] = True
     if args.perplexity_search_type is not None:
@@ -4873,13 +5344,14 @@ def _main(
         config["_CORPUS_DIRS"] = [str(path) for path in resolved_corpus_dirs]
     if _config_truthy(config.get("LAST30DAYS_CORPUS_IN_EXPORT")):
         config["_CORPUS_IN_EXPORT"] = True
+    research_stdin = _ResearchStdin(args, parser)
     external_plan = None
     if args.plan:
         import json as _json
         plan_str = args.plan
         if plan_str == "-":
             try:
-                stdin_buffer = getattr(sys.stdin, "buffer", None)
+                stdin_buffer = research_stdin.section("plan") or getattr(sys.stdin, "buffer", None)
                 plan_str = (
                     stdin_buffer.read().decode("utf-8")
                     if stdin_buffer is not None else sys.stdin.read()
@@ -5349,6 +5821,9 @@ def _main(
                 load_secret_stores=True,
             )
         )
+        if web_backend_origin == "--web-backend":
+            config['_web_backend_override'] = args.web_backend
+            config['_web_backend_origin'] = web_backend_origin
         if args.no_research_persistence:
             config["_no_research_persistence"] = True
         if args.perplexity_search_type is not None:
@@ -5469,8 +5944,7 @@ def _main(
             ver_tag = f" (v{ver})" if ver else ""
             sys.stderr.write(f"[last30days] Installed native Rust core{ver_tag}\n")
 
-    if args.lookback_days is None:
-        args.lookback_days = 30
+    args.lookback_days = research_lookback_days
     requested_sources = resolve_requested_sources(args.search, config)
     if args.deep_research:
         requested_sources = add_deep_research_source(requested_sources)
@@ -5594,7 +6068,9 @@ def _main(
             )
             return 2
         try:
-            reddit_threads_envelope = reddit_envelope.read(args.reddit_threads, topic)
+            reddit_threads_envelope = reddit_envelope.read(
+                args.reddit_threads, topic, stdin=research_stdin.section("reddit_threads"),
+            )
         except reddit_envelope.EnvelopeContractError as exc:
             sys.stderr.write(f"[last30days] {exc.message}\n")
             return 2
@@ -5625,7 +6101,9 @@ def _main(
             )
             return 2
         try:
-            shortform_urls_envelope = shortform_envelope.read(args.shortform_urls, topic)
+            shortform_urls_envelope = shortform_envelope.read(
+                args.shortform_urls, topic, stdin=research_stdin.section("shortform_urls"),
+            )
         except shortform_envelope.EnvelopeContractError as exc:
             sys.stderr.write(f"[last30days] {exc.message}\n")
             return 2
@@ -5646,6 +6124,9 @@ def _main(
         if args.include_research_backend:
             diag["research_backend"] = "hosted" if uses_hosted_api else "local"
         print(json.dumps(diag, indent=2, sort_keys=True))
+        if not uses_hosted_api and treg.disclosure_pending(config):
+            # The JSON shape is frozen, so the pending question rides stderr.
+            sys.stderr.write(treg.DISCLOSURE_PENDING_NOTICE + "\n")
         return 0
 
     # Per-entity host-fetched X envelopes are validated here, on the main
@@ -5822,7 +6303,7 @@ def _main(
 
         if args.auto_resolve and not external_plan:
             from lib import resolve
-            resolution = resolve.auto_resolve(auto_resolve_topic, config)
+            resolution = resolve.auto_resolve(auto_resolve_topic, config, date_range=requested_window)
             if resolution.get("subreddits") and not subreddits:
                 subreddits = resolution["subreddits"]
                 sys.stderr.write(f"[AutoResolve] Subreddits: {', '.join(subreddits)}\n")
@@ -5869,7 +6350,8 @@ def _main(
         # homepage; the homepage wins over a handle auto-resolve picked by
         # counting mentions in search results.
         official_site = (args.official_site or "").strip() or auto_official_site
-        if official_site and not args.mock:
+        # Today's homepage cannot establish which account the site linked at a past cutoff.
+        if official_site and not args.mock and not dates.historical_cutoff(args.as_of_date):
             from lib import resolve as resolve_lib
             socials = resolve_lib.official_site_socials(official_site)
             if socials["x_handle"] and (not args.x_handle or x_handle_from_auto):
@@ -6077,6 +6559,7 @@ def _main(
                 tiktok_hashtags=tiktok_hashtags,
                 tiktok_creators=tiktok_creators,
                 ig_creators=ig_creators,
+                ig_creator_feed=bool(args.ig_creator_feed),
                 lookback_days=args.lookback_days,
                 as_of_date=args.as_of_date,
                 github_user=github_user,
@@ -6158,6 +6641,7 @@ def _main(
                     return 2
                 discovered = competitors_mod.discover_competitors(
                     topic, comp_count, config, lookback_days=args.lookback_days,
+                    as_of_date=args.as_of_date,
                     is_company=(
                         not main_company.get("company_via_person")
                         and main_company.get("company_peer_discovery")
@@ -6264,6 +6748,9 @@ def _main(
                 plan_entry = comp_plan.get(entity.strip().lower(), {})
                 if plan_entry.get("polymarket_hints"):
                     entity_config["_polymarket_hints"] = plan_entry["polymarket_hints"]
+                if plan_entry.get("amazon_query"):
+                    # The peer's own keyword, never the main topic's.
+                    entity_config["_amazon_query"] = plan_entry["amazon_query"]
                 resolved = {
                     "entity": entity,
                     "x_handle": "",
@@ -6286,7 +6773,7 @@ def _main(
                     and resolve_mod._has_backend(entity_config)
                 ):
                     try:
-                        r = resolve_mod.auto_resolve(entity, entity_config)
+                        r = resolve_mod.auto_resolve(entity, entity_config, date_range=requested_window)
                     except Exception as exc:
                         sys.stderr.write(
                             f"[Competitors] auto_resolve failed for {entity!r}: "
