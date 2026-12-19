@@ -19,6 +19,10 @@ cannot express: runtime edges, adaptations, unsupported dispositions and
 fallbacks, or a `fallbackFrom` path to a module that exports one. `node scripts/gen-skills-tree.js --verify-paths` fails on any distribution artifact with no Codex and
 pi outcome. It builds the pi projection, overlays included, in a temporary
 directory, and generates `docs/distribution-parity.md` from that inventory.
+An artifact's key is `<entry>/<kind>:<path from the entry's root>`, such as
+`bughunter/skill:skills/grill-me/SKILL.md`, and needs both a `codex` and a `pi`
+outcome. Edit the file by hand: `jq` expands its compact arrays, which turns a
+one-key change into a whole-file diff.
 
 ## Regeneration
 

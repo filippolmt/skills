@@ -26,6 +26,10 @@ When a change widens or renames a `GLOSSARY.md` term, review greps the old term 
 
 A script or workflow step that reproduces an upstream artifact's internals (a cache path, a manifest format, a download URL) ends with an assertion that fails once the upstream stops matching, the way `scripts/check-renovate.js` guards the Renovate regexes. Review reports a mirror whose drift would only make the code fall back silently.
 
+## Gates that skip work
+
+A step that decides whether a required check does its work fails closed: an input it cannot read is an error, never a skip, the way `scripts/smoke-scope.js` rejects a path entry it would read literally (ADR-0054). Review reads the skip path as closely as the work it skips.
+
 ## External entry descriptions
 
 A description rewritten for an external entry is checked against the upstream artifact at the pinned `sha` — the `SKILL.md` body, or a whole plugin's manifest and artifact list — not only against upstream's own description. Review reports a claim the artifact does not support. A branch-pinned entry's description names no artifact count: its pin moves with every upstream commit (`gen-readme.js --check` fails on one). An offensive-security source is the exception to reading the artifact: its description is checked against the manifest, the README and the tree.

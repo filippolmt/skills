@@ -9,6 +9,7 @@
     "github-actions"
   ],
   "platformAutomerge": true,
+  "assignees": ["filippolmt"],
   "prHourlyLimit": 0,
   "customManagers": [
     {

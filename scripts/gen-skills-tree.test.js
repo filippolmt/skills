@@ -313,7 +313,9 @@ test('build throws when two entries resolve to one skill name', () => {
     { LICENSE: 'MIT', 'a/SKILL.md': skill('tdd'), 'b/SKILL.md': skill('tdd') },
     [entry('one', 'a'), entry('two', 'b')],
     ({ dest, plugins, deps }) => {
-      assert.throws(() => build(dest, plugins, deps), /skill name 'tdd' comes from both/);
+      // The message names both artifact keys and where the fix goes.
+      assert.throws(() => build(dest, plugins, deps),
+        /skill name 'tdd' comes from both one\/skill:SKILL\.md and two\/skill:SKILL\.md: .*disposition under its key in scripts\/distribution-meta\.json/);
     }
   );
 });
@@ -402,7 +404,9 @@ test('verification applies overlays without changing upstream or committed proje
     assert.equal(treeFingerprint(repo), before);
     fs.writeFileSync(source, fs.readFileSync(source, 'utf8').replace('Original context.', 'New upstream context.'));
     const changed = treeFingerprint(repo);
-    assert.throws(() => verifyFromInventory(plugins, inventory, { overlays }), /patch does not apply/);
+    // The drift error names the overlay, the entry and the fix, and keeps git's own reason.
+    assert.throws(() => verifyFromInventory(plugins, inventory, { overlays }),
+      /overlays\/core\.patch no longer applies to external at \S+: rebase it .*or delete it[\s\S]*patch does not apply/);
     assert.equal(treeFingerprint(repo), changed);
     assert.equal(treeFingerprint(path.join(__dirname, '..', 'skills')), committed);
   } finally {
