@@ -70,7 +70,7 @@ and a stale row would silently exclude a later skill reusing its name.
 | Repo | Kind | Notes |
 | --- | --- | --- |
 | `mattpocock/skills` | curated | Workflow routers and thin prompt macros are reviewed before admission ([ADR-0017](0017-curate-the-matt-pocock-source.md)) |
-| `Leonxlnx/taste-skill` | curated | Only the production skill, `taste-skill` |
+| `Leonxlnx/taste-skill` | curated | The production skill, `taste-skill`, and `taste-copywriting`; the `subskills/*` ship inside `taste-skill` |
 | `Leonxlnx/imagegen-skills` | whole | The image-generation skills that moved out of `Leonxlnx/taste-skill` |
 | `Nutlope/hallmark` | whole | single skill |
 | `cloudflare/skills` | whole | |
@@ -109,8 +109,9 @@ and a stale row would silently exclude a later skill reusing its name.
 | `mvanhorn/cli-printing-press` | `printing-press-publish`, `printing-press-amend`, `printing-press-import` | Bound to the third-party public library `mvanhorn/printing-press-library` |
 | `mvanhorn/cli-printing-press` | `printing-press-retro` | Files findings for the Press's maintainers |
 | `mvanhorn/cli-printing-press` | `verify-printing-press` | For the Press's maintainers: builds the Press from its own repo and prints its golden test fixture |
-| `Jeffallan/claude-skills` | `ticket-guard` | Runs `${CLAUDE_PLUGIN_ROOT}/runtime/guard.pyz` with the plugin's `hooks/hooks.json` and `ticket:execute`/`ticket:complete` commands; a per-skill entry ships none of them |
 | `tt-a1i/archify` | `archify-review` | For archify's maintainers: triages its issues and links its `REVIEWING.md` by relative path |
+| `cloudflare/skills` | `programmable-flow-protection` | Writes Programmable Flow Protection programs, C compiled to eBPF that filters UDP packets for Magic Transit: network filtering, not application development |
+| `cloudflare/security-audit-skill` | `bench/audit-variants/*` | Benchmark variants of `security-audit` that upstream's `bench/` harness runs beside the skill; the skill itself is already an entry |
 | `hashicorp/agent-skills` | `azure-verified-modules`, `refactor-module`, `terraform-policy`, `terraform-search-import`, `terraform-stacks`, `terraform-style-guide`, `terraform-test` | For writing Terraform configuration, not providers; `terraform-skill` already covers that ground |
 | `hashicorp/agent-skills` | `packer/*/skills/*` | Packer image building, outside the provider-development pick |
 

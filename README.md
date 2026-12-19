@@ -433,7 +433,8 @@ Snapshot of the catalog — the source of truth is
 
 | Skill | What it does |
 |---|---|
-| `taste-skill` | Anti-slop frontend skill that builds, redesigns and reviews landing pages and company, product, shop, local-business, SaaS and game sites, with a real-browser checker. |
+| `taste-skill` | Anti-slop frontend skill that designs, builds and critiques distinctive websites, landing pages, product pages, portfolios and working web dashboards, with brief-specific art direction, plain copy and a local responsive browser check. |
+| `taste-copywriting` | Write or edit website and interface copy in plain language — landing pages, portfolios, product descriptions, navigation, buttons, forms, errors and dashboards — independently of the design skill. |
 
 ### [Leonxlnx/imagegen-skills](https://github.com/Leonxlnx/imagegen-skills) — design image generation
 
@@ -469,6 +470,10 @@ Snapshot of the catalog — the source of truth is
 | Skill | What it does |
 |---|---|
 | `nuxt` | Nuxt full-stack Vue framework with SSR, auto-imports, and file-based routing. |
+| `antfu-upgrade-deps` | Upgrade a project's dependencies with taze, migrate code across major versions from their changelogs, dedupe the lockfile, verify tests, lint and typecheck, then open a PR. |
+| `antfu-repo-security` | Audit, harden and triage the security of a GitHub repository or organization: Actions workflows, secrets and environments, rulesets, member permissions, token policies, npm Trusted Publishing, and suspicious CI runs. |
+| `antfu-review` | Review single or batched GitHub PRs in isolated worktrees: close spam, approve first-time contributor CI, resolve conflicts, push fixes, normalize titles and label reviewed PRs, raising open questions to the user instead of commenting. |
+| `antfu-dispatcher` | Turn the session into a dispatcher that delegates tasks to worker subagents in isolated worktrees, tracks branches and PRs on a persistent board, and heals CI failures, conflicts and review comments; started by hand only. |
 
 ### [mcollina/skills](https://github.com/mcollina/skills) — Node.js backend
 
@@ -493,6 +498,7 @@ Snapshot of the catalog — the source of truth is
 | `firebase-expert` | Builds, secures and reviews Firebase apps with the modular JS SDK, firebase-admin and Cloud Functions 2nd gen: Firestore data modeling and Security Rules, Authentication, App Check, Hosting deploys and cost control. |
 | `flask-expert` | Builds, modernizes and audits Flask 3.x applications: application factories and blueprints, Flask-SQLAlchemy models and migrations, validated JSON APIs, auth, pytest fixtures and production deployment. |
 | `nuxt-expert` | Builds, upgrades and reviews Nuxt 4 full-stack applications: SSR-safe data fetching, Nitro server routes, hybrid rendering with route rules, auth, deployment presets and tests. |
+| `playwright-recording-processor` | Turn raw Playwright codegen recordings into maintainable E2E tests: trim them to a marker URL, classify them as happy-path or bug-repro, and inject assertions or diagnostic capture. |
 
 ### [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) — UI/UX design
 
@@ -533,10 +539,10 @@ Snapshot of the catalog — the source of truth is
 | `turnstile-spin` | Set up, repair, or migrate to Cloudflare Turnstile bot verification in an existing frontend and backend, including server-side Siteverify. |
 | `web-perf` | Audit, diagnose, or optimize page load and interaction performance via Chrome DevTools MCP — Core Web Vitals and Lighthouse performance scores. |
 | `workers-best-practices` | Review and author Cloudflare Workers code against production best practices and common anti-patterns. |
-| `wrangler` | Run or troubleshoot Wrangler CLI commands in projects with a Wrangler configuration file — local development, Previews, deployment, and resource management; new projects use the cf CLI instead. |
+| `wrangler` | Run or troubleshoot Wrangler CLI commands in existing projects with a Wrangler configuration file — local development, Previews, deployment, and resource management; new projects use the cf CLI, and existing ones are advised to migrate to it. |
 | `nextjs-on-cloudflare` | Build, migrate, and deploy Next.js apps on Cloudflare Workers with vinext. |
 | `basin` | Build and troubleshoot Cloudflare Basin analytics workflows with Basin Pipelines, Basin Catalog, and Basin SQL. |
-| `cf-cli` | Cloudflare's official cf CLI (beta) for the public Cloudflare API and Workers projects. |
+| `cf-cli` | Cloudflare's official cf CLI (1.0, generally available), the default for new and existing Cloudflare projects: the public Cloudflare API, Workers projects, and migrating Wrangler projects with cf migrate. |
 | `gateway-workers` | Build, debug, or review Cloudflare Workers invoked by the Forward action in Gateway HTTP policies, including the GatewayMiddleware entrypoint, Gateway types, context, and continuation. |
 | `k2` | Build and troubleshoot Cloudflare K2 or K2 Streams durable logs. |
 | `workers-profiling` | Profile or debug CPU usage and memory allocation in deployed Cloudflare Workers and Durable Objects. |
@@ -568,7 +574,7 @@ Snapshot of the catalog — the source of truth is
 
 | Skill | What it does |
 |---|---|
-| `archify` | Create validated architecture, workflow, sequence, data-flow, lifecycle/state, ERD, class, tree, timeline, and waterfall diagrams as explorable standalone HTML with dark/light themes, motion, and image/SVG/WebM export, optionally with a guided story and video; a one-page explainer that answers a question with diagrams and charts, made unasked by default for complex answers; or a source-backed Code Analysis of a local repository's architecture health, coupling and refactoring scope. Accept plain-language requirements or pasted Mermaid input; inspect repository evidence when the diagram must reflect real code. |
+| `archify` | Create validated architecture, workflow, sequence, data-flow, state, ERD, class, tree, timeline, and waterfall diagrams as explorable standalone HTML with image/SVG/WebM export and guided video, one-page explainers made on request, and a source-backed Code Analysis of a repository's architecture health. |
 
 ### [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) — editorial diagram system
 
@@ -580,7 +586,7 @@ Snapshot of the catalog — the source of truth is
 
 | Skill | What it does |
 |---|---|
-| `security-audit` | Security guidance and vulnerability review for codebases, APIs, services, CLI tools, libraries, and daemons. Use for security questions, focused reviews, vulnerability research, security audits, or pen tests. Run the complete workflow only for explicit codebase audit or pen-test requests, full/comprehensive/end-to-end reviews, or requested report artifacts. |
+| `security-audit` | Security guidance and vulnerability review for codebases, APIs, services, CLI tools, libraries, and daemons, from the review of one change (a diff, branch, merge request, or pull request, in a session or in CI) to a full audit or pen test on explicit request. |
 
 ### [AgriciDaniel/claude-seo](https://github.com/AgriciDaniel/claude-seo) — SEO analysis & AI search readiness
 
@@ -616,7 +622,7 @@ Snapshot of the catalog — the source of truth is
 
 | Skill | What it does |
 |---|---|
-| `gh` | Patterns for invoking the GitHub CLI (gh) from agents: structured output, pagination, repo targeting, search vs list, and the gh api fallback. |
+| `gh` | Patterns for invoking the GitHub CLI (gh) from agents: issues and PRs, structured output, pagination, search, the gh api fallback, attachments, discussions, sub-issues and blocked-by links, remote file reads, PR event streaming, and worktrees. |
 
 ### [earthtojake/text-to-cad](https://github.com/earthtojake/text-to-cad) — CAD, PCB and fabrication
 
