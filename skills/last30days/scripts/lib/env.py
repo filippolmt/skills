@@ -763,12 +763,14 @@ def get_config(policy: ConfigLoadPolicy | None = None) -> dict[str, Any]:
         ('LAST30DAYS_X_BUDGET_SECONDS', None),
         ('LAST30DAYS_REDDIT_BACKEND', None),
         ('LAST30DAYS_YOUTUBE_BACKEND', None),
+        ('LAST30DAYS_WEB_BACKEND', None),
         # Jobs lane: skip a job listing its site's robots.txt disallows.
         # job_boards.robots reads os.environ, so .env values are exported below.
         ('LAST30DAYS_JOBS_RESPECT_ROBOTS', None),
         # Keyless reddit.com token-bucket rate (req/sec). http.py reads it
         # from os.environ on each acquire, so .env values are exported below.
         ('LAST30DAYS_REDDIT_KEYLESS_RATE', None),
+        ('LAST30DAYS_REDDIT_CURL_FALLBACK', None),
         # Doctor cache freshness window in seconds (doctor --cached).
         ('LAST30DAYS_DOCTOR_TTL', None),
         # Per-source deadline (seconds) for doctor --probe live checks.
@@ -846,6 +848,10 @@ def get_config(policy: ConfigLoadPolicy | None = None) -> dict[str, Any]:
         # treg: one key for the treg backend behind Amazon reviews, LinkedIn
         # topic search, and LinkedIn person reads. Called directly, never proxied.
         ('TREG_API_KEY', None),
+        # The treg disclosure answer: unset (not yet asked), "accepted" (LinkedIn
+        # default-on, treg person reads, host-run Amazon for product topics) or
+        # "declined" (v4.10.0 behavior: opt-in only). Never asked again once set.
+        ('TREG_DISCLOSURE', None),
         # Bright Data CLI. Optional: the CLI normally owns its own auth via
         # `brightdata login`, so this only matters for users who prefer an
         # explicit key in a `.env` file or the keychain. Registered here so
@@ -1124,6 +1130,7 @@ def get_config(policy: ConfigLoadPolicy | None = None) -> dict[str, Any]:
         'LAST30DAYS_YT_TRANSCRIPT_FAST_ATTEMPTS',
         'LAST30DAYS_YT_SEARCH_TIMEOUT',
         'LAST30DAYS_REDDIT_KEYLESS_RATE',
+        'LAST30DAYS_REDDIT_CURL_FALLBACK',
         'LAST30DAYS_YT_PLAYER_CLIENT',
         'LAST30DAYS_JOBS_RESPECT_ROBOTS',
         'SCRAPECREATORS_BASE_URL',
@@ -1998,6 +2005,21 @@ X_BACKEND_OPT_IN = _X_BACKEND_OPT_IN
 X_BACKEND_KNOWN = _X_BACKEND_KNOWN
 X_OFFICIAL = _X_OFFICIAL
 X_BACKEND_PIN_VAR = 'LAST30DAYS_X_BACKEND'
+WEB_BACKEND_PIN_VAR = 'LAST30DAYS_WEB_BACKEND'
+WEB_BACKEND_VALUES = ('auto', 'brave', 'exa', 'serper', 'parallel', 'parallel-mcp', 'keyless', 'none')
+
+
+def web_backend(config: dict[str, Any], requested: str | None = None) -> str:
+    """Resolve a per-run choice over the persistent web backend setting."""
+    raw = requested if requested is not None else config.get('_web_backend_override')
+    if raw is None:
+        raw = config.get(WEB_BACKEND_PIN_VAR) or 'auto'
+    value = raw.strip().lower() if isinstance(raw, str) else ''
+    if value not in WEB_BACKEND_VALUES:
+        raise ValueError(f"Invalid {WEB_BACKEND_PIN_VAR}: {raw!r}; expected one of {', '.join(WEB_BACKEND_VALUES)}")
+    return value
+
+
 REDDIT_BACKEND_PIN_VAR = 'LAST30DAYS_REDDIT_BACKEND'
 # `yt-dlp` keeps YouTube off ScrapeCreators while the key still serves other
 # sources (#1316). It is the only pin value; anything else means auto.
@@ -2434,6 +2456,15 @@ def shortform_discovery_sources(
     why the keyless floor is off there.
     """
     cfg = config or {}
+    selected = web_backend(cfg)
+    if selected == 'none':
+        return []
+    if selected != 'auto':
+        key = {'brave': 'BRAVE_API_KEY', 'exa': 'EXA_API_KEY',
+               'serper': 'SERPER_API_KEY', 'parallel': 'PARALLEL_API_KEY'}.get(selected)
+        if key and not cfg.get(key):
+            return []
+        return [selected]
     armed: list[str] = []
     if (cfg.get('LAST30DAYS_SEARXNG_URL') or '').strip():
         armed.append("SearXNG")
@@ -2461,10 +2492,10 @@ def is_shortform_oss_available(
     a discovery source: the keyless floor, or on a native-search host the
     host's own search through --shortform-urls.
     """
-    from . import youtube_yt
+    from . import shortform_envelope, youtube_yt
     if not youtube_yt.is_ytdlp_installed():
         return False
-    return bool(shortform_discovery_sources(config, kind))
+    return bool(shortform_envelope.from_config(config) or shortform_discovery_sources(config, kind))
 
 
 def is_tiktok_available(config: dict[str, Any]) -> bool:

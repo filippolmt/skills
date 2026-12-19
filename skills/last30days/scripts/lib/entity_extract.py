@@ -13,6 +13,14 @@ GENERIC_HANDLES = {
     "verified", "jack", "sundarpichai",
 }
 
+# An X mention: 1-15 ASCII letters, digits or underscores. The bounds keep out
+# emails (hello@gmail.com) and fediverse addresses (@dev@mastodon.social), and
+# end the handle where unspaced text follows it (@handleさん).
+_X_MENTION = re.compile(r"(?<![A-Za-z0-9_])@([A-Za-z0-9_]{1,15})(?![A-Za-z0-9_@])")
+# A local part can end in punctuation (contact-@gmail.com). Check at the
+# candidate @ so a long local part is never rescanned from each character.
+_EMAIL_DOMAIN = re.compile(r"""(?<=[\w!#$%&'*+/=?^`{|}~"-])@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+""")
+
 ENTITY_STOPWORDS = frozenset({
     "the", "a", "an", "to", "for", "how", "is", "in", "of", "on", "and",
     "with", "from", "by", "at", "this", "that", "it", "what", "are", "do",
@@ -103,9 +111,10 @@ def _extract_x_handles(x_items: List[Dict[str, Any]]) -> List[str]:
 
         # @mentions in text
         text = item.get("text", "")
-        mentions = re.findall(r'@(\w{1,15})', text)
-        for mention in mentions:
-            mention_lower = mention.lower()
+        for mention in _X_MENTION.finditer(text):
+            if _EMAIL_DOMAIN.match(text, mention.start()):
+                continue
+            mention_lower = mention.group(1).lower()
             if mention_lower not in GENERIC_HANDLES:
                 handle_counts[mention_lower] += 1
 
@@ -180,6 +189,15 @@ def matches_person_identity(
     """
     metadata = item.metadata or {}
     if metadata.get("identity_anchor") is True:
+        return True
+    # Amazon listings found with a caller-supplied keyword are the subject's
+    # product evidence. Their text is buyer reviews, which never name the
+    # person and often not the parent company either (Ninja listings in a
+    # SharkNinja run), so an anchor match would drop every one of them. A
+    # keyword derived from the topic does not set the mark, and a person-name
+    # search keeps the gate closed.
+    if (item.source == "amazon" and metadata.get("grounding_exempt")
+            and metadata.get("amazon_keyword_explicit") is True):
         return True
     if not anchors and not person_run:
         return True
