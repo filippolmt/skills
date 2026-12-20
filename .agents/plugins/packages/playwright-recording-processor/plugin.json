@@ -1,6 +1,6 @@
 {
   "name": "playwright-recording-processor",
-  "version": "0.6.2+catalog.423e1cf8ef44.b72359e77bc7",
+  "version": "0.7.0+catalog.eff301856f00.14b786200970",
   "description": "Turn raw Playwright codegen recordings into maintainable E2E tests: trim them to a marker URL, classify them as happy-path or bug-repro, and inject assertions or diagnostic capture.",
   "author": {
     "name": "jeffallan and dheerajc8073",
