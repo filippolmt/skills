@@ -1,6 +1,6 @@
 {
   "name": "firebase-expert",
-  "version": "0.7.0+catalog.eff301856f00.e0e350bdc2ee",
+  "version": "0.7.1+catalog.2a775921812c.bd70359ee334",
   "description": "Builds, secures and reviews Firebase apps with the modular JS SDK, firebase-admin and Cloud Functions 2nd gen: Firestore data modeling and Security Rules, Authentication, App Check, Hosting deploys and cost control.",
   "author": {
     "name": "jeffallan",
