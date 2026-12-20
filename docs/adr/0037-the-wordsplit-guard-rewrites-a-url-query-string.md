@@ -4,6 +4,8 @@ status: accepted
 
 # The wordsplit guard rewrites a URL query string in a bare word
 
+> **Amended by [ADR-0055](0055-the-wordsplit-guard-quotes-an-index-in-a-kubectl-output-word.md).**
+
 Amends [ADR-0022](0022-the-wordsplit-guard-also-flags-zsh-expansions.md), which
 leaves `*`, `?` and `[` in a bare word alone because their author wanted the
 glob. That holds when a file matches. With none, bash passes the word on as

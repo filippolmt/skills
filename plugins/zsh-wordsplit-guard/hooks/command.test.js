@@ -4,7 +4,7 @@
 // The denied commands fail under zsh with `command not found`; the allowed ones
 // run as written, or read a value the rule cannot see.
 const assert = require('assert');
-const { run, bash, denied, allowed, argumentContexts } = require('./testing').harness('command.js');
+const { run, bash, denied, allowed, argumentContexts, assignmentContexts } = require('./testing').harness('command.js');
 
 let reason = denied('DCF="docker compose -f a.yml -f b.yml"; $DCF build nginx');
 assert.ok(/^zsh-wordsplit-guard: stored command\. /.test(reason), 'names the trap');
@@ -162,5 +162,36 @@ allowed('v=$(cmd); if true; then echo $v >&2; fi > f; { { echo $v; } >&2; } | wc
 denied('v=$(cmd); echo $v >&2 | wc -l');
 denied('v=$(cmd); echo $v >&2 >f');
 denied('v=$(cmd); { echo $v; } >&2 | wc -l');
+
+// An alternate or default word with whitespace in it: bash splits it, zsh keeps
+// one argument (#1076).
+reason = denied('p=2.107.0; gh skill install cli/cli gh ${p:+--pin v$p} --dir "$out"');
+assert.ok(reason.includes('${=p:+--pin v$p}') && reason.includes('"${pin[@]}"') && reason.includes('[nosplit]'),
+  'names the split, the array and the opt-out');
+denied('cmd ${p:-a b}');
+denied('cmd ${p+a ${q}}');
+denied('cmd ${p-a b} | wc -l');
+denied('cmd x${1:+-n $1}');
+allowed('cmd ${=p:+--pin v$p}');
+allowed('pin=(--pin "v$p"); cmd "${pin[@]}"');
+allowed('cmd ${p:+--pin}');                         // one word
+allowed('cmd ${p:+"--pin v$p"}');                   // quoted: one word in bash too
+allowed('cmd "${p:+--pin v$p}"');
+allowed('cmd ${p:+$(printf "a b")}');               // a substitution's own text
+allowed('[[ -n ${p:-a b} ]]; case ${p:-a b} in *) :;; esac');
+assignmentContexts(allowed, 'x=${p:+a b}');
+denied('cmd x{1,2} ${p:+a b}');                    // a brace word earlier is no command boundary
+denied('find . -exec ls {} ${p:+a b} \\;');
+denied('{ cmd ${p:+a b}; }');
+allowed('cmd <<<${p:-a b}');                         // a here-string splits in neither shell
+denied('cmd ${p:+${q:-a b}}');                     // a nested alternate word splits too
+allowed('cmd ${p:+${q/a b/c}}');                    // a nested pattern's space is not the word's
+allowed('echo ${p:-no value}');                      // echo to the tool output (#570)
+denied('echo ${p:-no value} > f');
+allowed('cmd ${p:+--pin v$p}', { description: '[nosplit]' });
+denied('cmd done ${p:+a b}');                      // a keyword as an argument
+argumentContexts(denied, 'p=1', '${p:+--pin v$p}');
+argumentContexts(allowed, 'p=1', '${=p:+--pin v$p}');
+argumentContexts(allowed, 'p=1', '${p:+--pin}');
 
 console.log('zsh-wordsplit-guard stored-value rules: all checks passed');

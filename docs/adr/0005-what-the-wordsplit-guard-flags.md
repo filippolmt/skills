@@ -91,3 +91,6 @@ intent does.
   literals (`docs/adr/0027-the-wordsplit-guard-flags-multi-word-loop-items.md`).
   Command position has one of its own: a quoted multi-word value run as a
   command (`docs/adr/0031-the-wordsplit-guard-flags-a-stored-command.md`).
+  [ADR-0056](0056-the-wordsplit-guard-flags-an-alternate-word-with-whitespace.md)
+  adds an alternate word holding whitespace, `${p:+--pin v$p}`, whose source
+  shows the words meant without any assignment.

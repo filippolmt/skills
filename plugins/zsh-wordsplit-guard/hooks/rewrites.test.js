@@ -74,6 +74,15 @@ const CASES = [
     zsh: 'files=$(printf "a b\\nc"); printf "<%s>" ${(f)files}' },
   { hook: 'command', named: '"${files[@]}"',
     bash: 'files="a b"; printf "<%s>" $files', zsh: 'files=(a b); printf "<%s>" "${files[@]}"' },
+  // An alternate word with whitespace (#1076).
+  { hook: 'command', named: '${=p:+--pin v$p}',
+    bash: 'p=2; printf "<%s>" ${p:+--pin v$p}', zsh: 'p=2; printf "<%s>" ${=p:+--pin v$p}' },
+  { hook: 'command', named: 'pin=(--pin "v$p"); cmd "${pin[@]}"',
+    bash: 'p=2; printf "<%s>" ${p:+--pin v$p}', zsh: 'p=2; pin=(--pin "v$p"); printf "<%s>" "${pin[@]}"' },
+  { hook: 'command', allowed: true, setup: 'p=2',
+    bash: 'printf "<%s>" ${p:+"a b"} ${p:+--pin}; x=${p:+a b}; printf "<%s>" "$x"' },
+  // An echo to the tool output differs in whitespace only (ADR-0035); `> f` is denied above.
+  { hook: 'command', allowed: true, bash: 'echo ${p:-no value}; cat <<<${p:-a b}' },
   { hook: 'expansion', named: '${N}:',
     bash: 'N=abc.def; printf "%s" "$N:refs/x"', zsh: 'N=abc.def; printf "%s" "${N}:refs/x"' },
 
@@ -158,6 +167,14 @@ const CASES = [
   { hook: 'expansion', allowed: true,
     bash: 'x=$(echo d) u=h/x?a=1 printenv u; case x in x ) u=h/y?b=2 ;; esac; echo "$u"' },
   { hook: 'expansion', applied: true, bash: 'echo x >o?a=1; cat <o?a=1; echo x?a+b=1' },
+
+  // --- an index in a kubectl output word (#1089) ---
+  { hook: 'expansion', applied: true,
+    bash: 'echo custom-columns=N:.a,I:.c[0].i jsonpath={.items[0].x} {.items[1].x} a:b[0]' },
+  { hook: 'expansion', named: '{.a\\[0],.b}', bash: 'echo {.a[0],.b}', zsh: 'echo {.a\\[0],.b}' },
+  { hook: 'expansion', named: 'jsonpath={.a\\[0].$f}', setup: 'f=x',
+    bash: 'echo jsonpath={.a[0].$f}', zsh: 'echo jsonpath={.a\\[0].$f}' },
+  { hook: 'expansion', allowed: true, bash: 'j=a:b[0]; echo "$j" "a:b[0]"' },
 
   // --- parentheses in a parameter pattern ---
   { hook: 'expansion', named: '`\\(`', setup: 'b="see (x, y)"',

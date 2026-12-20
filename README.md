@@ -198,7 +198,9 @@ local `zsh-wordsplit-guard` plugin denies the bare expansion and names the fixes
 non-split breaks a command kept in a variable: `DC="docker compose -f a.yml";
 $DC build` fails with `command not found`, and is denied with a function, an
 array or `${=DC}` as the fix
-([ADR-0031](docs/adr/0031-the-wordsplit-guard-flags-a-stored-command.md)):
+([ADR-0031](docs/adr/0031-the-wordsplit-guard-flags-a-stored-command.md)), and
+so does an alternate word holding a space, `${p:+--pin v$p}`
+([ADR-0056](docs/adr/0056-the-wordsplit-guard-flags-an-alternate-word-with-whitespace.md)):
 
 ```
 /plugin install zsh-wordsplit-guard@filippo-skills
@@ -206,7 +208,9 @@ array or `${=DC}` as the fix
 
 The same plugin catches more zsh traps: a word starting with `=`
 (`echo =====`, `[ a == b ]`), a glob in a flag value (`--include=*.md`), a URL
-query or a path glob that matches nothing, parentheses in a `${var/pattern/…}`
+query, an index in a kubectl output word (`jsonpath={.items[0].x}`,
+[ADR-0055](docs/adr/0055-the-wordsplit-guard-quotes-an-index-in-a-kubectl-output-word.md))
+or a path glob that matches nothing, parentheses in a `${var/pattern/…}`
 pattern
 ([ADR-0022](docs/adr/0022-the-wordsplit-guard-also-flags-zsh-expansions.md)),
 a `$name:` history modifier
@@ -384,7 +388,7 @@ Snapshot of the catalog — the source of truth is
 <!-- catalog:start -->
 **Local:**
 - `agent-report-guard` — Drops `name` from Agent tool calls so the subagent reports back on its own: a named agent becomes a mailbox teammate that notifies idle with a truncated report, leaving fan-out skills (code-review, research, printing-press) chasing the report with SendMessage. Opt out per call with `[mailbox]` in the description, or session-wide with ALLOW_NAMED_AGENTS=1.
-- `zsh-wordsplit-guard` — Catches what zsh runs unlike bash: unsplit expansions (`for x in $var`, a stored `$DC build`), words zsh expands and bash keeps literal (`=word`, a glob in `--flag=*.md`, a URL query or a path matching nothing, `$name:` modifiers, `(…)` in `${v/pattern/…}`), bash-only `${!name}` and `${v@Q}`, assigning `path` or `status`, and a piped `echo` reading `\n`. Literal words and that `echo` are rewritten, others denied; rules shown at start. Split rules opt out with `[nosplit]` or ALLOW_ZSH_NOSPLIT=1.
+- `zsh-wordsplit-guard` — Catches what zsh runs unlike bash: unsplit expansions (`for x in $var`, a stored `$DC build`, `${v:+a b}`), words zsh expands, bash keeps literal (`=word`, a glob in `--flag=*.md`, a URL query, a kubectl `[0]`, a path matching nothing, `$name:` modifiers, `(…)` in `${v/pattern/…}`), bash-only `${!name}` and `${v@Q}`, assigning `path`/`status`, and a piped `echo` reading `\n`. Literal words and that `echo` are rewritten, others denied. Split rules opt out with `[nosplit]` or ALLOW_ZSH_NOSPLIT=1.
 - `subito-listing` — Prepares a Subito.it sale listing, or diagnoses and improves one already live: a price grounded in comparables researched on the web (sold vs asking, read with playwright-cli), a numbered photo shot list, and a title and description ready to paste within the platform limits.
 - `subito-research` — Searches Subito.it for buyers: filters listings by criteria, judges each price against the market, checks scam signals, and prepares seller questions and an offer. Reads subito.it with playwright-cli.
 - `settings-validator` — Validates and improves Claude Code managed, user, shared-project, or project-local settings: confirms the intended configuration, checks every key against the official docs and published JSON schema, applies best practice, and returns complete corrected JSON.
