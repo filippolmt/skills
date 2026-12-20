@@ -814,8 +814,8 @@
         "source": "git-subdir",
         "url": "https://github.com/Jeffallan/claude-skills",
         "path": "plugin/skills/react-expert",
-        "ref": "v0.7.0",
-        "sha": "eff301856f0074518998d839fb07bce4a2c2ba8e"
+        "ref": "v0.7.1",
+        "sha": "2a775921812cc1621a104c29adc2a72d0d243b9d"
       },
       "description": "Use when building React 18+ applications in .jsx or .tsx files, Next.js App Router projects, or create-react-app setups.",
       "author": {
@@ -829,8 +829,8 @@
         "source": "git-subdir",
         "url": "https://github.com/Jeffallan/claude-skills",
         "path": "plugin/skills/wordpress-pro",
-        "ref": "v0.7.0",
-        "sha": "eff301856f0074518998d839fb07bce4a2c2ba8e"
+        "ref": "v0.7.1",
+        "sha": "2a775921812cc1621a104c29adc2a72d0d243b9d"
       },
       "description": "Develops custom WordPress themes and plugins, creates and registers Gutenberg blocks and block patterns, configures WooCommerce stores, implements WordPress REST API endpoints, applies security hardening, and optimizes performance through caching and query tuning.",
       "author": {
@@ -844,8 +844,8 @@
         "source": "git-subdir",
         "url": "https://github.com/Jeffallan/claude-skills",
         "path": "plugin/skills/fastapi-expert",
-        "ref": "v0.7.0",
-        "sha": "eff301856f0074518998d839fb07bce4a2c2ba8e"
+        "ref": "v0.7.1",
+        "sha": "2a775921812cc1621a104c29adc2a72d0d243b9d"
       },
       "description": "Use when building high-performance async Python APIs with FastAPI and Pydantic V2.",
       "author": {
@@ -859,8 +859,8 @@
         "source": "git-subdir",
         "url": "https://github.com/Jeffallan/claude-skills",
         "path": "plugin/skills/kubernetes-specialist",
-        "ref": "v0.7.0",
-        "sha": "eff301856f0074518998d839fb07bce4a2c2ba8e"
+        "ref": "v0.7.1",
+        "sha": "2a775921812cc1621a104c29adc2a72d0d243b9d"
       },
       "description": "Use when deploying or managing Kubernetes workloads.",
       "author": {
@@ -874,8 +874,8 @@
         "source": "git-subdir",
         "url": "https://github.com/Jeffallan/claude-skills",
         "path": "plugin/skills/golang-pro",
-        "ref": "v0.7.0",
-        "sha": "eff301856f0074518998d839fb07bce4a2c2ba8e"
+        "ref": "v0.7.1",
+        "sha": "2a775921812cc1621a104c29adc2a72d0d243b9d"
       },
       "description": "Implements concurrent Go patterns using goroutines and channels, designs and builds microservices with gRPC or REST, optimizes Go application performance with pprof, and enforces idiomatic Go with generics, interfaces, and robust error handling.",
       "author": {
@@ -889,8 +889,8 @@
         "source": "git-subdir",
         "url": "https://github.com/Jeffallan/claude-skills",
         "path": "plugin/skills/cli-developer",
-        "ref": "v0.7.0",
-        "sha": "eff301856f0074518998d839fb07bce4a2c2ba8e"
+        "ref": "v0.7.1",
+        "sha": "2a775921812cc1621a104c29adc2a72d0d243b9d"
       },
       "description": "Use when building CLI tools, implementing argument parsing, or adding interactive prompts.",
       "author": {
@@ -904,8 +904,8 @@
         "source": "git-subdir",
         "url": "https://github.com/Jeffallan/claude-skills",
         "path": "plugin/skills/code-documenter",
-        "ref": "v0.7.0",
-        "sha": "eff301856f0074518998d839fb07bce4a2c2ba8e"
+        "ref": "v0.7.1",
+        "sha": "2a775921812cc1621a104c29adc2a72d0d243b9d"
       },
       "description": "Generates, formats, and validates technical documentation — including docstrings, OpenAPI/Swagger specs, JSDoc annotations, doc portals, and user guides.",
       "author": {
@@ -919,8 +919,8 @@
         "source": "git-subdir",
         "url": "https://github.com/Jeffallan/claude-skills",
         "path": "plugin/skills/database-optimizer",
-        "ref": "v0.7.0",
-        "sha": "eff301856f0074518998d839fb07bce4a2c2ba8e"
+        "ref": "v0.7.1",
+        "sha": "2a775921812cc1621a104c29adc2a72d0d243b9d"
       },
       "description": "Optimizes database queries and improves performance across PostgreSQL and MySQL systems.",
       "author": {
@@ -934,8 +934,8 @@
         "source": "git-subdir",
         "url": "https://github.com/Jeffallan/claude-skills",
         "path": "plugin/skills/playwright-expert",
-        "ref": "v0.7.0",
-        "sha": "eff301856f0074518998d839fb07bce4a2c2ba8e"
+        "ref": "v0.7.1",
+        "sha": "2a775921812cc1621a104c29adc2a72d0d243b9d"
       },
       "description": "Use when writing E2E tests with Playwright, setting up test infrastructure, or debugging flaky browser tests.",
       "author": {
@@ -949,8 +949,8 @@
         "source": "git-subdir",
         "url": "https://github.com/Jeffallan/claude-skills",
         "path": "plugin/skills/sql-pro",
-        "ref": "v0.7.0",
-        "sha": "eff301856f0074518998d839fb07bce4a2c2ba8e"
+        "ref": "v0.7.1",
+        "sha": "2a775921812cc1621a104c29adc2a72d0d243b9d"
       },
       "description": "Optimizes SQL queries, designs database schemas, and troubleshoots performance issues.",
       "author": {
@@ -964,8 +964,8 @@
         "source": "git-subdir",
         "url": "https://github.com/Jeffallan/claude-skills",
         "path": "plugin/skills/firebase-expert",
-        "ref": "v0.7.0",
-        "sha": "eff301856f0074518998d839fb07bce4a2c2ba8e"
+        "ref": "v0.7.1",
+        "sha": "2a775921812cc1621a104c29adc2a72d0d243b9d"
       },
       "description": "Builds, secures and reviews Firebase apps with the modular JS SDK, firebase-admin and Cloud Functions 2nd gen: Firestore data modeling and Security Rules, Authentication, App Check, Hosting deploys and cost control.",
       "author": {
@@ -979,8 +979,8 @@
         "source": "git-subdir",
         "url": "https://github.com/Jeffallan/claude-skills",
         "path": "plugin/skills/flask-expert",
-        "ref": "v0.7.0",
-        "sha": "eff301856f0074518998d839fb07bce4a2c2ba8e"
+        "ref": "v0.7.1",
+        "sha": "2a775921812cc1621a104c29adc2a72d0d243b9d"
       },
       "description": "Builds, modernizes and audits Flask 3.x applications: application factories and blueprints, Flask-SQLAlchemy models and migrations, validated JSON APIs, auth, pytest fixtures and production deployment.",
       "author": {
@@ -994,8 +994,8 @@
         "source": "git-subdir",
         "url": "https://github.com/Jeffallan/claude-skills",
         "path": "plugin/skills/nuxt-expert",
-        "ref": "v0.7.0",
-        "sha": "eff301856f0074518998d839fb07bce4a2c2ba8e"
+        "ref": "v0.7.1",
+        "sha": "2a775921812cc1621a104c29adc2a72d0d243b9d"
       },
       "description": "Builds, upgrades and reviews Nuxt 4 full-stack applications: SSR-safe data fetching, Nitro server routes, hybrid rendering with route rules, auth, deployment presets and tests.",
       "author": {
@@ -1009,8 +1009,8 @@
         "source": "git-subdir",
         "url": "https://github.com/Jeffallan/claude-skills",
         "path": "plugin/skills/playwright-recording-processor",
-        "ref": "v0.7.0",
-        "sha": "eff301856f0074518998d839fb07bce4a2c2ba8e"
+        "ref": "v0.7.1",
+        "sha": "2a775921812cc1621a104c29adc2a72d0d243b9d"
       },
       "description": "Turn raw Playwright codegen recordings into maintainable E2E tests: trim them to a marker URL, classify them as happy-path or bug-repro, and inject assertions or diagnostic capture.",
       "author": {
