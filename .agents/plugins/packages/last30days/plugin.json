@@ -1,6 +1,6 @@
 {
   "name": "last30days",
-  "version": "5.0.1+catalog.38a6cfb52081.3a850158502a",
+  "version": "5.1.0+catalog.c947908e14d5.bf356564568c",
   "description": "Research what people actually say about any topic in the last 30 days. Pulls posts and engagement from Reddit, X, YouTube, TikTok, Hacker News, Polymarket, GitHub, and the web. Includes a doctor health check to diagnose broken or missing sources.",
   "author": {
     "name": "Matt Van Horn",
