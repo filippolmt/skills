@@ -2,7 +2,7 @@
 
 Vendored copy — **do not edit**. Regenerate with `node scripts/gen-skills-tree.js`.
 
-- **Upstream**: https://github.com/Jeffallan/claude-skills/tree/eff301856f0074518998d839fb07bce4a2c2ba8e/plugin/skills/golang-pro
-- **Commit**: `eff301856f0074518998d839fb07bce4a2c2ba8e`
+- **Upstream**: https://github.com/Jeffallan/claude-skills/tree/2a775921812cc1621a104c29adc2a72d0d243b9d/plugin/skills/golang-pro
+- **Commit**: `2a775921812cc1621a104c29adc2a72d0d243b9d`
 - **Licence**: `LICENSE`, copied beside this file
 - **Catalog entry**: `golang-pro` in `.claude-plugin/marketplace.json`

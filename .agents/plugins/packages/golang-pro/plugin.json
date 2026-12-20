@@ -1,6 +1,6 @@
 {
   "name": "golang-pro",
-  "version": "0.7.0+catalog.eff301856f00.495edc9c2398",
+  "version": "0.7.1+catalog.2a775921812c.122e8043bc6c",
   "description": "Implements concurrent Go patterns using goroutines and channels, designs and builds microservices with gRPC or REST, optimizes Go application performance with pprof, and enforces idiomatic Go with generics, interfaces, and robust error handling.",
   "author": {
     "name": "jeffallan",
