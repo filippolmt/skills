@@ -144,7 +144,7 @@ MAX_SOURCE_FETCHES: dict[str, int] = {
     "bilibili": 1, "douyin": 1, "weibo": 1, "zhihu": 1,
 }
 
-THIN_RETRY_EXEMPT: frozenset[str] = frozenset({"trustpilot", "perplexity", "meta_ads", "podcasts", "threads", "fxmacrodata"})
+THIN_RETRY_EXEMPT: frozenset[str] = frozenset({"trustpilot", "perplexity", "meta_ads", "podcasts", "threads", "fxmacrodata", "amazon"})
 
 STREAM_ARTIFACT_LIFT_KEYS: tuple[str, ...] = ("meta_ads_page", "meta_ads_tally", "threads_trend")
 
@@ -2900,7 +2900,11 @@ def run(
         available.append("instagram")
     if web_backend == "none":
         available = [s for s in available if s != "grounding"]
-    elif web_backend in ("brave", "exa", "serper", "parallel", "parallel-mcp", "keyless") and "grounding" not in available:
+    elif (
+        web_backend in ("brave", "exa", "serper", "parallel", "parallel-mcp", "keyless")
+        and (not requested_sources or "grounding" in requested_sources)
+        and "grounding" not in available
+    ):
         available.append("grounding")
     if (
         hiring_signals_mode
@@ -3710,6 +3714,7 @@ def run(
         settings=settings,
         web_backend=web_backend,
         skip_sources=_github_skip_retry,
+        source_fetch_count=source_fetch_count,
         subreddits=subreddits,
         tiktok_hashtags=tiktok_hashtags,
         tiktok_creators=tiktok_creators,
@@ -3848,13 +3853,19 @@ def run(
     source_status = _finalize_source_status(bundle.source_status, items_by_source)
     _attach_reddit_lane_notes(bundle, source_status)
 
+    ranking_handles: dict[str, set[str] | None] = {}
+    by_source = {**creator_first_party, "x": real_x_handles}
+    if github_user:
+        by_source["github"] = {github_user.strip().lstrip("@").lower()}
+    for handle in resolved_handles:
+        ranking_handles[handle] = {s for s, names in by_source.items() if handle in names} or None
     candidates = weighted_rrf(
         bundle.items_by_source_and_query,
         plan,
         pool_limit=settings["pool_limit"],
         range_from=from_date,
         range_to=to_date,
-        first_party_handles=resolved_handles,
+        first_party_handles=ranking_handles,
         primary_handle=x_handle,
     )
     digg_prunable = {
@@ -3890,7 +3901,7 @@ def run(
         provider=None if mock else reasoning_provider,
         model=None if mock else runtime.rerank_model,
         shortlist_size=settings["rerank_limit"],
-        resolved_handles=resolved_handles,
+        resolved_handles=ranking_handles,
         primary_handle=x_handle,
     )
     ranked_private = rerank.rerank_candidates(
@@ -3900,7 +3911,7 @@ def run(
         provider=None,
         model=None,
         shortlist_size=settings["rerank_limit"],
-        resolved_handles=resolved_handles,
+        resolved_handles=ranking_handles,
         primary_handle=x_handle,
     )
     reranked_public = ranked_public
@@ -4990,11 +5001,14 @@ def _finalize_items_by_source(
             for item in items:
                 item.metadata = reddit_enrich.comments_through(item.metadata, to_date)
         if source == "devto" and items and not mock:
+            cutoff = dates.historical_cutoff(to_date)
+            if cutoff:
+                enrichment_request["comment_cutoff"] = cutoff
             matched, replayed = http.fixture_source_replay(enrichment_request)
             if matched:
                 items = _merge_replayed_enrichment(items, replayed)
             elif time.monotonic() < finalization_deadline:
-                devto.enrich_source_items(items, deadline=finalization_deadline)
+                devto.enrich_source_items(items, deadline=finalization_deadline, cutoff=cutoff)
                 http.fixture_source_record(enrichment_request, schema.to_dict(items))
             else:
                 http.fixture_source_record(enrichment_request, [])
@@ -6640,7 +6654,7 @@ def _run_supplemental_searches(
         return
     from_date, to_date = date_range
 
-    if config.get("_x_lane_missing"):
+    if config.get("_x_lane_missing") or _source_fetch_cap("x", config) == 0:
         return
     envelope = config.get("_x_envelope")
     if envelope is not None:
@@ -7107,6 +7121,7 @@ def _retry_thin_sources(
     settings: dict[str, Any],
     web_backend: str = "auto",
     skip_sources: set[str] | None = None,
+    source_fetch_count: Mapping[str, int] | None = None,
     subreddits: list[str] | None = None,
     tiktok_hashtags: list[str] | None = None,
     tiktok_creators: list[str] | None = None,
@@ -7134,8 +7149,7 @@ def _retry_thin_sources(
             if source not in planned_sources:
                 planned_sources.append(source)
     _skip = (skip_sources or set()) | THIN_RETRY_EXEMPT
-    if amazon.run_backend(config) == amazon.TREG:
-        _skip = _skip | {"amazon"}
+    counts = source_fetch_count or {}
     if ig_creator_feed:
         _skip.add("instagram")
     thin_sources = [
@@ -7144,6 +7158,7 @@ def _retry_thin_sources(
         if len(bundle.items_by_source.get(source, [])) < 3
         and source not in bundle.errors_by_source
         and source not in _skip
+        and ((cap := _source_fetch_cap(source, config)) is None or counts.get(source, 0) < cap)
     ]
 
     if not thin_sources:
@@ -8653,25 +8668,26 @@ def _retrieve_stream_impl(
             meta = dict(res.get("meta") or {})
             err = res.get("error")
             artifact: dict[str, Any] = {"podcasts_meta": meta}
-            if err and not items:
+            if err and items:
+                artifact.update(_outcome_artifact(schema.PARTIAL, err))
+            elif err:
                 state = youtube_yt.classify_run_failure(err)
                 artifact["_error"] = err
-                artifact["_outcome"] = {"state": state, "detail": err}
-            elif meta.get("blocked") and items:
-                artifact["_outcome"] = {
-                    "state": schema.PARTIAL,
-                    "detail": "YouTube bot-check/rate-limit hit mid-run; kept partial podcast episodes",
-                }
-            elif meta.get("partial_vtt") and items:
-                artifact["_outcome"] = {
-                    "state": schema.PARTIAL,
-                    "detail": "Direct VTT caption fetches failed; kept chapter/description highlights",
-                }
+                artifact.update(_outcome_artifact(state, err))
+            elif meta.get("blocked"):
+                artifact.update(_outcome_artifact(
+                    schema.PARTIAL if items else schema.RATE_LIMITED,
+                    "YouTube bot-check/rate-limit hit mid-run; kept partial podcast episodes"
+                    if items else "YouTube bot-check/rate-limit blocked podcast search",
+                ))
+            elif meta.get("partial_vtt"):
+                artifact.update(_outcome_artifact(
+                    schema.PARTIAL if items else health.ERROR,
+                    "Direct VTT caption coverage incomplete; kept available highlights"
+                    if items else "Direct VTT caption coverage incomplete; no episodes retained",
+                ))
             elif not items and meta.get("reason"):
-                artifact["_outcome"] = {
-                    "state": schema.NO_RESULTS,
-                    "detail": str(meta["reason"]),
-                }
+                artifact["_source_outcome_detail"] = str(meta["reason"])
             return items, artifact
 
         with youtube_yt.ssh_host_scope(ssh_host):
