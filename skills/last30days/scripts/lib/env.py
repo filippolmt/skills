@@ -828,6 +828,7 @@ def get_config(policy: ConfigLoadPolicy | None = None) -> dict[str, Any]:
         ('SETUP_COMPLETE', None),
         ('INCLUDE_SOURCES', ''),
         ('EXCLUDE_SOURCES', ''),
+        ('TELEGRAM_SOURCES', ''),
         ('LAST30DAYS_DEFAULT_SEARCH', ''),
         ('LAST30DAYS_REGISTER', None),
         ('FUN_LEVEL', 'medium'),
@@ -1989,6 +1990,12 @@ def x_pending_browser_auth(config: dict[str, Any], local_only: bool = False) -> 
     if agentcookie.is_available(config) and x_extras_enabled(config):
         return True
     return False
+
+
+def youtube_ssh_host(config: dict[str, Any]) -> str | None:
+    from . import youtube_yt
+    with youtube_yt.ssh_host_scope(config.get("LAST30DAYS_YOUTUBE_SSH_HOST")):
+        return youtube_yt._ytdlp_ssh_host()
 
 
 def is_ytdlp_available() -> bool:
