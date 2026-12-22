@@ -1,5 +1,5 @@
 # Source
 
-- **Source**: https://github.com/elementalsouls/Claude-BugHunter/tree/f2fbee552cee50e7154e843220fed447db42cd98/commands/remember.md
+- **Source**: https://github.com/elementalsouls/Claude-BugHunter/tree/5c820cff3ae3e9926d4e7ae7460b344a5ac3ea99/commands/remember.md
 - **Catalog entry**: `bughunter`
 - **Transformation**: Converted command to a deterministic namespaced Agent Skill; relative links repointed at sibling skills or the upstream file.

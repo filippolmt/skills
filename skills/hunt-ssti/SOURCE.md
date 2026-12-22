@@ -2,7 +2,7 @@
 
 Vendored copy — **do not edit**. Regenerate with `node scripts/gen-skills-tree.js`.
 
-- **Upstream**: https://github.com/elementalsouls/Claude-BugHunter/tree/f2fbee552cee50e7154e843220fed447db42cd98/skills/hunt-ssti
-- **Commit**: `f2fbee552cee50e7154e843220fed447db42cd98`
+- **Upstream**: https://github.com/elementalsouls/Claude-BugHunter/tree/5c820cff3ae3e9926d4e7ae7460b344a5ac3ea99/skills/hunt-ssti
+- **Commit**: `5c820cff3ae3e9926d4e7ae7460b344a5ac3ea99`
 - **Licence**: `LICENSE`, `LICENSE-CONTENT`, copied beside this file
 - **Catalog entry**: `bughunter` in `.claude-plugin/marketplace.json`
