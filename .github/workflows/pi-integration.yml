@@ -49,7 +49,7 @@ jobs:
           node-version: 26
       - name: Install the tested pi CLI
         if: steps.scope.outputs.run == 'true'
-        run: npm install --global @earendil-works/pi-coding-agent@1.10.0
+        run: npm install --global @earendil-works/pi-coding-agent@1.11.0
       - name: Materialize pi projections for this revision
         if: steps.scope.outputs.run == 'true'
         run: |
