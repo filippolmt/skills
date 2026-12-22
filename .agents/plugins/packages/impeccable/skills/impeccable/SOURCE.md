@@ -1,5 +1,5 @@
 # Source
 
-- **Source**: https://github.com/pbakaus/impeccable/tree/df119e726bdb4cb2d3a86a9c45b91eaaaabb5135/.agents/skills/impeccable/SKILL.md
+- **Source**: https://github.com/pbakaus/impeccable/tree/d2467a4db581015a38ace64c73ed188ce4e1fd00/.agents/skills/impeccable/SKILL.md
 - **Catalog entry**: `impeccable`
 - **Transformation**: Used the upstream Codex-specific Agent Skill payload.
