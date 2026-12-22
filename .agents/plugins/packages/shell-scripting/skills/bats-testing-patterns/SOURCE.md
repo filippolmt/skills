@@ -2,7 +2,7 @@
 
 Vendored copy — **do not edit**. Regenerate with `node scripts/gen-skills-tree.js`.
 
-- **Upstream**: https://github.com/wshobson/agents/tree/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/plugins/shell-scripting/skills/bats-testing-patterns
-- **Commit**: `ec7a90c03fcb6a453bf79e14de611b23d04c1c53`
+- **Upstream**: https://github.com/wshobson/agents/tree/9b7e23a38c2224c4e5d04bcda73b690a529f9e97/plugins/shell-scripting/skills/bats-testing-patterns
+- **Commit**: `9b7e23a38c2224c4e5d04bcda73b690a529f9e97`
 - **Licence**: `LICENSE`, copied beside this file
 - **Catalog entry**: `shell-scripting` in `.claude-plugin/marketplace.json`
