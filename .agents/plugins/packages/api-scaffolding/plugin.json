@@ -1,6 +1,6 @@
 {
   "name": "api-scaffolding",
-  "version": "0.0.0+catalog.ec7a90c03fcb.b3d2bc4ec6c0",
+  "version": "0.0.0+catalog.9b7e23a38c22.c9a0f714bf44",
   "description": "REST and GraphQL API scaffolding: backend-architect, fastapi-pro, django-pro, and graphql-architect agents plus the fastapi-templates skill.",
   "author": {
     "name": "Seth Hobson",
