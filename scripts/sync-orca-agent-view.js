@@ -14,7 +14,7 @@ const SOURCES = {
   mod: 'src/main/claude/agent-view/agent-view-mod-source.ts',
   plugin: 'src/main/claude/agent-view/agent-view-plugin.ts',
   endpoint: 'src/shared/agent-hook-listener/transport/agent-hook-endpoint-file.ts',
-  constants: 'src/shared/agent-hook-listener/providers/claude/view/claude-agent-view.ts',
+  constants: 'src/shared/agent-hook-listener/providers/claude/view/claude-agent-view-constants.ts',
 };
 const NAME = 'orca-agent-view';
 const HOOKS_JSON = JSON.stringify({ modules: ['./register.js'] });
