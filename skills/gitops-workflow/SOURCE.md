@@ -2,7 +2,7 @@
 
 Vendored copy — **do not edit**. Regenerate with `node scripts/gen-skills-tree.js`.
 
-- **Upstream**: https://github.com/wshobson/agents/tree/9b7e23a38c2224c4e5d04bcda73b690a529f9e97/plugins/kubernetes-operations/skills/gitops-workflow
-- **Commit**: `9b7e23a38c2224c4e5d04bcda73b690a529f9e97`
+- **Upstream**: https://github.com/wshobson/agents/tree/1f81e6c0ec110edb0886e731aefe325604aac4a7/plugins/kubernetes-operations/skills/gitops-workflow
+- **Commit**: `1f81e6c0ec110edb0886e731aefe325604aac4a7`
 - **Licence**: `LICENSE`, copied beside this file
 - **Catalog entry**: `kubernetes-operations` in `.claude-plugin/marketplace.json`
