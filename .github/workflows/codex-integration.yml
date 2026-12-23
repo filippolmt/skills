@@ -52,7 +52,7 @@ jobs:
           node-version: 26
       - name: Install the tested Codex CLI
         if: steps.scope.outputs.run == 'true'
-        run: npm install --global @openai/codex@0.179.0
+        run: npm install --global @openai/codex@0.180.0
       - name: Materialize Codex packages for this revision
         if: steps.scope.outputs.run == 'true'
         run: |
