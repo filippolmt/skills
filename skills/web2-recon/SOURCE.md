@@ -2,7 +2,7 @@
 
 Vendored copy — **do not edit**. Regenerate with `node scripts/gen-skills-tree.js`.
 
-- **Upstream**: https://github.com/elementalsouls/Claude-BugHunter/tree/bffea524abb2a9e5c841e9019d36c57ce5494bbd/skills/web2-recon
-- **Commit**: `bffea524abb2a9e5c841e9019d36c57ce5494bbd`
+- **Upstream**: https://github.com/elementalsouls/Claude-BugHunter/tree/03d9b39dd521ca48d0fa19c4485fd7ca5c91d5fd/skills/web2-recon
+- **Commit**: `03d9b39dd521ca48d0fa19c4485fd7ca5c91d5fd`
 - **Licence**: `LICENSE`, `LICENSE-CONTENT`, copied beside this file
 - **Catalog entry**: `bughunter` in `.claude-plugin/marketplace.json`
