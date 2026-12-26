@@ -1,5 +1,5 @@
 # Source
 
-- **Source**: https://github.com/pbakaus/impeccable/tree/d2467a4db581015a38ace64c73ed188ce4e1fd00/agents/impeccable-motion-reviewer.md
+- **Source**: https://github.com/pbakaus/impeccable/tree/2160106898cabc7f9ba307d0dc02f1facd055cd2/agents/impeccable-motion-reviewer.md
 - **Catalog entry**: `impeccable`
 - **Transformation**: Converted agent to a deterministic namespaced Agent Skill; relative links repointed at sibling skills or the upstream file.
