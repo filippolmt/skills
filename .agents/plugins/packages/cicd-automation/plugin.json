@@ -1,6 +1,6 @@
 {
   "name": "cicd-automation",
-  "version": "0.0.0+catalog.a9ef5575c023.6ec86e8c2548",
+  "version": "0.0.0+catalog.6bd882757248.d84f135f2b10",
   "description": "CI/CD pipelines: cloud-architect, deployment-engineer, devops-troubleshooter, kubernetes-architect, and terraform-specialist agents, the workflow-automate command, plus the deployment-pipeline-design, github-actions-templates, gitlab-ci-patterns, and secrets-management skills.",
   "author": {
     "name": "Seth Hobson",
