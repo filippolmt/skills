@@ -1459,8 +1459,8 @@
         "source": "git-subdir",
         "url": "https://github.com/tt-a1i/archify",
         "path": "archify",
-        "ref": "v3.4.0",
-        "sha": "50e924bcff4a9c89feb831b3ba94539e9cd84f72"
+        "ref": "v3.5.0",
+        "sha": "e34325a0509413d9e69b4c7a51ad7d79e6f28ab8"
       },
       "description": "Create validated architecture, workflow, sequence, data-flow, state, ERD, class, tree, timeline, and waterfall diagrams as explorable standalone HTML with image/SVG/WebM export and guided video, one-page explainers made on request, and a source-backed Code Analysis of a repository's architecture health.",
       "author": {
