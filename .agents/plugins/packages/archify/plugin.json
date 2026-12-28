@@ -1,6 +1,6 @@
 {
   "name": "archify",
-  "version": "3.4.0+catalog.50e924bcff4a.c768c35f763d",
+  "version": "3.5.0+catalog.e34325a05094.34a4bf50a78d",
   "description": "Create validated architecture, workflow, sequence, data-flow, state, ERD, class, tree, timeline, and waterfall diagrams as explorable standalone HTML with image/SVG/WebM export and guided video, one-page explainers made on request, and a source-backed Code Analysis of a repository's architecture health.",
   "author": {
     "name": "tt-a1i and Cocoon AI",
