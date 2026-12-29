@@ -1,6 +1,6 @@
 {
   "name": "antfu-upgrade-deps",
-  "version": "0.0.0+catalog.33347c73b122.cc86a249a8f0",
+  "version": "0.0.0+catalog.ede3e3c9619b.5aec3543ad4a",
   "description": "Upgrade a project's dependencies with taze, migrate code across major versions from their changelogs, dedupe the lockfile, verify tests, lint and typecheck, then open a PR.",
   "author": {
     "name": "Anthony Fu",
