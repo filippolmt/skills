@@ -725,7 +725,7 @@
         "url": "https://github.com/antfu/skills",
         "path": "skills/nuxt",
         "ref": "main",
-        "sha": "33347c73b1227a4e15ee653fc4d617ac2e820b86"
+        "sha": "ede3e3c9619ba541bad4dd722d5d00cb492e8dff"
       },
       "description": "Nuxt full-stack Vue framework with SSR, auto-imports, and file-based routing.",
       "author": {
@@ -740,7 +740,7 @@
         "url": "https://github.com/antfu/skills",
         "path": "skills/antfu-upgrade-deps",
         "ref": "main",
-        "sha": "33347c73b1227a4e15ee653fc4d617ac2e820b86"
+        "sha": "ede3e3c9619ba541bad4dd722d5d00cb492e8dff"
       },
       "description": "Upgrade a project's dependencies with taze, migrate code across major versions from their changelogs, dedupe the lockfile, verify tests, lint and typecheck, then open a PR.",
       "author": {
@@ -755,7 +755,7 @@
         "url": "https://github.com/antfu/skills",
         "path": "skills/antfu-repo-security",
         "ref": "main",
-        "sha": "33347c73b1227a4e15ee653fc4d617ac2e820b86"
+        "sha": "ede3e3c9619ba541bad4dd722d5d00cb492e8dff"
       },
       "description": "Audit, harden and triage the security of a GitHub repository or organization: Actions workflows, secrets and environments, rulesets, member permissions, token policies, npm Trusted Publishing, and suspicious CI runs.",
       "author": {
@@ -770,7 +770,7 @@
         "url": "https://github.com/antfu/skills",
         "path": "skills/antfu-review",
         "ref": "main",
-        "sha": "33347c73b1227a4e15ee653fc4d617ac2e820b86"
+        "sha": "ede3e3c9619ba541bad4dd722d5d00cb492e8dff"
       },
       "description": "Review single or batched GitHub PRs in isolated worktrees: close spam, approve first-time contributor CI, resolve conflicts, push fixes, normalize titles and label reviewed PRs, raising open questions to the user instead of commenting.",
       "author": {
@@ -785,7 +785,7 @@
         "url": "https://github.com/antfu/skills",
         "path": "skills/antfu-dispatcher",
         "ref": "main",
-        "sha": "33347c73b1227a4e15ee653fc4d617ac2e820b86"
+        "sha": "ede3e3c9619ba541bad4dd722d5d00cb492e8dff"
       },
       "description": "Turn the session into a dispatcher that delegates tasks to worker subagents in isolated worktrees, tracks branches and PRs on a persistent board, and heals CI failures, conflicts and review comments; started by hand only.",
       "author": {
