@@ -1,5 +1,5 @@
 # Source
 
-- **Source**: https://github.com/elementalsouls/Claude-BugHunter/tree/7d9dee9660c4427ffa3c9bf9fe3f19b5b051e11b/commands/memory-gc.md
+- **Source**: https://github.com/elementalsouls/Claude-BugHunter/tree/d0feb02cc4a06924a1a8ee0a5195c103eba58d64/commands/memory-gc.md
 - **Catalog entry**: `bughunter`
 - **Transformation**: Converted command to a deterministic namespaced Agent Skill; relative links repointed at sibling skills or the upstream file.

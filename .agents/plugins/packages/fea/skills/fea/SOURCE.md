@@ -2,7 +2,7 @@
 
 Vendored copy — **do not edit**. Regenerate with `node scripts/gen-skills-tree.js`.
 
-- **Upstream**: https://github.com/earthtojake/text-to-cad/tree/5ee29e3b846ac38c213a012f77926c92edc8de8a/skills/fea
-- **Commit**: `5ee29e3b846ac38c213a012f77926c92edc8de8a`
+- **Upstream**: https://github.com/earthtojake/text-to-cad/tree/411d5af5c48457e369dba503c312a119998e929f/skills/fea
+- **Commit**: `411d5af5c48457e369dba503c312a119998e929f`
 - **Licence**: `LICENSE`, copied beside this file
 - **Catalog entry**: `fea` in `.claude-plugin/marketplace.json`
