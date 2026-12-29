@@ -1,5 +1,5 @@
 # Source
 
-- **Source**: https://github.com/pbakaus/impeccable/tree/2160106898cabc7f9ba307d0dc02f1facd055cd2/agents/impeccable-finish-reviewer.md
+- **Source**: https://github.com/pbakaus/impeccable/tree/0e1a11e3f501388468b5d9949534f95a45dbb554/agents/impeccable-finish-reviewer.md
 - **Catalog entry**: `impeccable`
 - **Transformation**: Converted agent to a deterministic namespaced Agent Skill; relative links repointed at sibling skills or the upstream file.
