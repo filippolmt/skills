@@ -1,6 +1,6 @@
 {
   "name": "cad",
-  "version": "0.11.30+catalog.5ee29e3b846a.4e79ba824e7c",
+  "version": "0.11.31+catalog.411d5af5c484.48d8190f42b0",
   "description": "Designs and edits 3D CAD (parametric parts, assemblies, mechanisms and 2D cut profiles) as build123d Python shown live in the text-to-cad viewer, with export, conversion and manufacturability checks.",
   "author": {
     "name": "Thompson Labs LLC",

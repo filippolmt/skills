@@ -1,6 +1,6 @@
 {
   "name": "sendcutsend",
-  "version": "0.11.30+catalog.5ee29e3b846a.417395b6f379",
+  "version": "0.11.31+catalog.411d5af5c484.e5ab0b65a1e9",
   "description": "Checks DXF and STEP files against SendCutSend.com's ordering guide, catalog and specs before an order.",
   "author": {
     "name": "Thompson Labs LLC",
