@@ -1,5 +1,5 @@
 # Source
 
-- **Source**: https://github.com/cathrynlavery/diagram-design/tree/30ae692e501cc8f130f922e06397c54381bb4ccc/commands/import-drawio.md
+- **Source**: https://github.com/cathrynlavery/diagram-design/tree/53c31583f133f4688563c1801725712152f3729f/commands/import-drawio.md
 - **Catalog entry**: `diagram-design`
 - **Transformation**: Converted command to a deterministic namespaced Agent Skill; relative links repointed at sibling skills or the upstream file.
