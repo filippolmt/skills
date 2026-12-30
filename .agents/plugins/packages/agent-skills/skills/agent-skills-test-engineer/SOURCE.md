@@ -1,5 +1,5 @@
 # Source
 
-- **Source**: https://github.com/addyosmani/agent-skills/tree/702dac3bb2282d8c88c003acb15070e21331cd08/agents/test-engineer.md
+- **Source**: https://github.com/addyosmani/agent-skills/tree/abeb209c43eb9fff62ab078d48c16d8d11d6257c/agents/test-engineer.md
 - **Catalog entry**: `agent-skills`
 - **Transformation**: Converted agent to a deterministic namespaced Agent Skill; relative links repointed at sibling skills or the upstream file.
