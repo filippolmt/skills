@@ -24,7 +24,11 @@ assignment values, `case` words and `eval` arguments remain allowed. (Amended by
 [ADR-0035](0035-the-wordsplit-guard-allows-a-stored-value-echoed-to-the-tool-output.md):
 an `echo`/`print` argument whose output reaches only the tool output is allowed.)
 
-A substitution's output may be one word: the hook cannot know. We accept that
+One substitution is exempt because its source shows the word count: `$(date +FORMAT)`
+with only numeric fields and literal separators (`+%s`, `-u +%Y-%m-%dT%H:%M:%SZ`).
+A format that can print a space (`%c`, `%e`, a quoted `+%F %T`) stays denied.
+
+Any other substitution's output may be one word: the hook cannot know. We accept that
 extra check because stored lists are otherwise silently passed as one argument.
 The deny offers `${(f)name}` for lines, `${=name}` for IFS, an array passed as
 `"${name[@]}"`, or quoting for an intentional single argument. `[nosplit]` and

@@ -105,6 +105,14 @@ allowed('files=$(echo a); export x=$files; eval "echo" $files');
 allowed('files="a b"; if eval $files; then :; fi');
 allowed('files="a b"; command eval $files');
 allowed('files=$(echo a); cmd $files', { description: '[nosplit]' });
+// A numeric `date` format is one word in both shells; the edge is a format that prints a space.
+for (const form of ['$(date +%s)', '"$(date +%s)"', '$(date -u +%Y-%m-%dT%H:%M:%SZ)', '$(date +%F)']) {
+  allowed('now=' + form + '; cmd $now');
+}
+for (const form of ['$(date)', '$(date +%c)', '$(date +%e)', '$(date "+%F %T")', '$(date +%s; echo b)']) {
+  denied('now=' + form + '; cmd $now');
+}
+denied('now="$(date +%s) b"; cmd $now');
 assert.strictEqual(run(bash('files=$(echo a); cmd $files'), { ALLOW_ZSH_NOSPLIT: '1' }), null);
 allowed("files='$(echo a)'; cmd $files");
 allowed('files=$(echo a); cat <<EOF\n$files\nEOF');
