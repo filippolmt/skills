@@ -2,7 +2,7 @@
 
 Vendored copy — **do not edit**. Regenerate with `node scripts/gen-skills-tree.js`.
 
-- **Upstream**: https://github.com/elementalsouls/Claude-BugHunter/tree/b9d91cba3c1c6de347f0c48ad7dbd8b045bb3b64/skills/offensive-osint
-- **Commit**: `b9d91cba3c1c6de347f0c48ad7dbd8b045bb3b64`
+- **Upstream**: https://github.com/elementalsouls/Claude-BugHunter/tree/62fb146c61d97b9d047f702db37ddfc85d7150b0/skills/offensive-osint
+- **Commit**: `62fb146c61d97b9d047f702db37ddfc85d7150b0`
 - **Licence**: `LICENSE`, `LICENSE-CONTENT`, copied beside this file
 - **Catalog entry**: `bughunter` in `.claude-plugin/marketplace.json`

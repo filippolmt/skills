@@ -1,6 +1,6 @@
 {
   "name": "robot-simulation",
-  "version": "0.11.31+catalog.411d5af5c484.1c7f72544457",
+  "version": "0.11.32+catalog.825a155b1671.df33683ebd1f",
   "description": "Writes and reviews robot and world descriptions (URDF, SRDF, MJCF) for ROS, MoveIt and MuJoCo, generated from a CAD model's joints or written by hand; it runs no simulation itself.",
   "author": {
     "name": "Thompson Labs LLC",
