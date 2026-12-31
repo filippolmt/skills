@@ -1,6 +1,6 @@
 {
   "name": "fea",
-  "version": "0.11.31+catalog.411d5af5c484.804704a41c17",
+  "version": "0.11.32+catalog.825a155b1671.45e116e5dffc",
   "description": "Checks whether a part or an assembly of bonded parts is strong enough under static loads with a linear stress study (FEA), reporting peak stress, safety factor and deflection.",
   "author": {
     "name": "Thompson Labs LLC",
