@@ -1,6 +1,6 @@
 {
   "name": "fastify-best-practices",
-  "version": "0.0.0+catalog.80b0da77af6e.6a9ca8b0a939",
+  "version": "0.0.0+catalog.70f7c23fc4d1.3087e404bbf9",
   "description": "Guides development of Fastify Node.js backend servers and REST APIs using TypeScript or JavaScript.",
   "author": {
     "name": "Matteo Collina",

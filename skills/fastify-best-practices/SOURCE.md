@@ -2,7 +2,7 @@
 
 Vendored copy — **do not edit**. Regenerate with `node scripts/gen-skills-tree.js`.
 
-- **Upstream**: https://github.com/mcollina/skills/tree/80b0da77af6efaed18e8741d9905cac5b95ead08/skills/fastify
-- **Commit**: `80b0da77af6efaed18e8741d9905cac5b95ead08`
+- **Upstream**: https://github.com/mcollina/skills/tree/70f7c23fc4d1084c2ec43cd8dbcbcc625e698bae/skills/fastify
+- **Commit**: `70f7c23fc4d1084c2ec43cd8dbcbcc625e698bae`
 - **Licence**: `LICENSE`, copied beside this file
 - **Catalog entry**: `fastify-best-practices` in `.claude-plugin/marketplace.json`
