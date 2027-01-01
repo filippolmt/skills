@@ -60,7 +60,7 @@ anchored `re:^host$` rules, so no subdomain is implied. Path-limited assets,
 placeholders (`<your-tenant>.example.com`), free text and mid-label wildcards land in
 `## Needs manual review` and are **not** in scope until you move a rule up. Re-running
 the import refreshes only the `cbh-import` blocks; rules you added by hand are kept.
-See [`docs/cbh-cli.md`](https://github.com/elementalsouls/Claude-BugHunter/blob/894920fba4f12c4a17f22dfa5bfd136762866007/docs/cbh-cli.md).
+See [`docs/cbh-cli.md`](https://github.com/elementalsouls/Claude-BugHunter/blob/371f5fe4975a4920daaa6001a7e01556e5a461fa/docs/cbh-cli.md).
 
 ## Rules
 
