@@ -1474,7 +1474,7 @@
         "source": "url",
         "url": "https://github.com/cathrynlavery/diagram-design",
         "ref": "main",
-        "sha": "faa9d4fdd6a57736fa5061c33e97e0e6ce86b16f"
+        "sha": "d11bed3ec1e1da14d7c35999b493090a4f28f69a"
       },
       "description": "An opinionated editorial diagram system, drawn to one house style and branded from your own tokens: architecture, flowchart, sequence, state, ER, timeline, swimlane, quadrant, radar, Gantt, heatmap, waterfall, Sankey, fishbone, Wardley map, kanban, journey and blueprint diagrams as self-contained HTML/SVG/PNG. Bundles the diagram-design skill plus the doctor, export-diagram, import-drawio, import-excalidraw, import-mermaid, import-plantuml and profile commands — redraw .drawio, Excalidraw, Mermaid or PlantUML sources at a chosen size and detail, onboard brand tokens from a website, add semantic patterns, callouts, accessible motion or sketchy styling.",
       "author": {
