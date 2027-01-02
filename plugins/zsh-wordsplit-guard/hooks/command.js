@@ -98,6 +98,10 @@ function splitsInBash(at, length) {
   return !/^(?:echo|print)\b/.test(command) || stdoutConsumed(words, at, at + length);
 }
 
+// `$(date +%s)` prints one word: a format of digits-only fields and literal separators.
+// Fields that can print a space (`%c`, `%e`, `%x`) or a locale's name stay outside.
+const ONE_WORD_DATE = /^"?\$\(\s*date\s+(?:-u\s+)?\+(?:%[sYmdHMSNjFT]|[\w.:\/-])+\s*\)"?$/;
+
 let hit = null;
 for (const a of words.matchAll(new RegExp(ASSIGNMENT_AT + '([A-Za-z_]\\w*)=', 'g'))) {
   const at = a.index + a[0].length;
@@ -107,6 +111,7 @@ for (const a of words.matchAll(new RegExp(ASSIGNMENT_AT + '([A-Za-z_]\\w*)=', 'g
   const multiWord = /\s/.test(value.replace(/\$\{[^}]*\}|\$\([^)]*\)|`[^`]*`|\$\w+/g, ''));
   const substitution = /\$\(|`/.test(maskedViews(value).patterns);
   if (!multiWord && !substitution) continue;
+  if (ONE_WORD_DATE.test(value)) continue;
   const end = at + value.length;
   if (!ONLY_ASSIGNMENTS.test(words.slice(end))) continue;
   const name = a[1];
