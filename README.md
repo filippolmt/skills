@@ -788,6 +788,7 @@ node scripts/check-whole-sources.js --classified # every external repo is whole 
 node scripts/check-name-collisions.js           # what validate does NOT cover
 node scripts/check-licence-holders.js           # a licence naming several copyright holders credits each in author.name
 claude plugin validate .                        # marketplace + all local plugins
+bash scripts/actionlint.sh                      # workflow syntax and the shell in run: steps; needs docker
 ```
 
 `bash scripts/validate.sh --catalog-only` runs this list in one command. For full

@@ -16,6 +16,7 @@ function fixture(t) {
     fs.writeFileSync(target, body, { mode });
   };
   git('init', '-q');
+  git('config', 'core.hooksPath', '.githooks');
   write('scripts/validate.sh', fs.readFileSync(path.join(__dirname, 'validate.sh')));
   write('scripts/run-tests.sh', `#!/bin/bash
 set -eu
@@ -42,7 +43,7 @@ if [[ "$1" == scripts/gen-* && "$*" != *--check* && "$*" != *--verify* ]]; then
 fi
 `, 0o755);
   write('bin/claude', '#!/bin/bash\nprintf "claude\\n" >> "$TRACE"\n', 0o755);
-  write('bin/actionlint', '#!/bin/bash\nprintf "actionlint\\n" >> "$TRACE"\n', 0o755);
+  write('scripts/actionlint.sh', '#!/bin/bash\nprintf "actionlint\\n" >> "$TRACE"\n');
   write('staged.txt', 'original');
   write('unstaged.txt', 'original');
   write('deleted.txt', 'original');
@@ -141,6 +142,17 @@ test('catalog-only keeps projections untouched and does not run smokes', (t) => 
   assert.doesNotMatch(result.trace, /node scripts\/gen-\S+\.js\n|smoke /);
   assert.match(result.trace, /^actionlint$/m);
   assert.deepEqual(f.state(), before);
+});
+
+test('validation fails before any check when the pre-push hook is off', (t) => {
+  const f = fixture(t);
+  f.git('config', 'core.hooksPath', '/dev/null');
+  for (const args of [[], ['--catalog-only'], ['--isolated']]) {
+    const result = f.run(args);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /git config core\.hooksPath \.githooks/);
+    assert.equal(result.trace, '');
+  }
 });
 
 test('unknown or extra validation arguments fail before running checks', (t) => {
