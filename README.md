@@ -484,6 +484,7 @@ Snapshot of the catalog — the source of truth is
 | Skill | What it does |
 |---|---|
 | `fastify-best-practices` | Guides development of Fastify Node.js backend servers and REST APIs using TypeScript or JavaScript. |
+| `npm-trusted-publishing` | Sets up npm trusted publishing (OIDC) so a GitHub Actions workflow publishes packages without an npm token, with provenance: the release workflow, a script that creates placeholder packages and registers the trusted publisher, fixes for OIDC publish errors, and native addons shipped as prebuilt per-platform packages. |
 
 ### [Jeffallan/claude-skills](https://github.com/Jeffallan/claude-skills) — language & framework specialists
 
