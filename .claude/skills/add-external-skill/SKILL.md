@@ -301,7 +301,8 @@ description updates), unsupported harness outcomes, checks actually run, and, fo
 a new source repo, its licence and why it permits redistribution (ADR-0011: the
 PR is where that is judged).
 
-Then commit to the feature branch, and call the Skill tool with
+Then commit to the feature branch. A diff that changes only `ref` and `sha` values is
+done there: the checks above cover it. For any other, call the Skill tool with
 `code-review:code-review` (Matt Pocock's two-axis review) on the changes since
 `main`, with the issue as its spec. When this run was started by `/implement`,
 return to it instead: it runs that same review and commit.
