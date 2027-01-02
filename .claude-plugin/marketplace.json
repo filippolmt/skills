@@ -809,6 +809,21 @@
       }
     },
     {
+      "name": "npm-trusted-publishing",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/mcollina/skills",
+        "path": "skills/npm-trusted-publishing",
+        "ref": "main",
+        "sha": "70f7c23fc4d1084c2ec43cd8dbcbcc625e698bae"
+      },
+      "description": "Sets up npm trusted publishing (OIDC) so a GitHub Actions workflow publishes packages without an npm token, with provenance: the release workflow, a script that creates placeholder packages and registers the trusted publisher, fixes for OIDC publish errors, and native addons shipped as prebuilt per-platform packages.",
+      "author": {
+        "name": "Matteo Collina",
+        "url": "https://github.com/mcollina"
+      }
+    },
+    {
       "name": "react-expert",
       "source": {
         "source": "git-subdir",
