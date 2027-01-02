@@ -19,6 +19,10 @@ if [ "$#" -gt 1 ] || [[ "$mode" != '' && "$mode" != --catalog-only && "$mode" !=
   echo 'Usage: bash scripts/validate.sh [--catalog-only|--isolated|--projection-diff]' >&2
   exit 2
 fi
+if [ "$mode" != --projection-diff ] && [ "$(git config core.hooksPath)" != .githooks ]; then
+  echo 'The pre-push hook is off in this clone. Enable it: git config core.hooksPath .githooks' >&2
+  exit 1
+fi
 
 if [ "$mode" = --isolated ] || [ "$mode" = --projection-diff ]; then
   repo="$PWD"
@@ -86,7 +90,7 @@ run node scripts/check-licence-holders.js            # a licence naming several 
 # "gating hook with/without .catch" line is a fact (plugin-authoring reference).
 # A finding fails the run, as with every other check here.
 run claude plugin validate --strict .                # marketplace + all local plugins
-run actionlint                                       # workflow syntax and the shell in run: steps
+run bash scripts/actionlint.sh                       # workflow syntax and the shell in run: steps
 
 if [ "$mode" = --catalog-only ]; then
   echo '=== projection checks skipped (--catalog-only): regeneration refreshes them after merge'
