@@ -102,6 +102,13 @@ function splitsInBash(at, length) {
 // Fields that can print a space (`%c`, `%e`, `%x`) or a locale's name stay outside.
 const ONE_WORD_DATE = /^"?\$\(\s*date\s+(?:-u\s+)?\+(?:%[sYmdHMSNjFT]|[\w.:\/-])+\s*\)"?$/;
 
+// `$(git rev-parse HEAD)` and `$(git merge-base A B)` print one revision. Only literal
+// revisions: a range, `^@`, `--all` or a variable's value can print several lines.
+const REVISION = '(?!-)(?!\\S*\\.\\.)[\\w./~-]+(?:\\^\\d*)?';
+const ONE_WORD_REVISION = new RegExp('^"?\\$\\(\\s*git\\s+(?:-C\\s+[^\\s()`;&|]+\\s+)?' +
+  '(?:rev-parse\\s+(?:(?:--verify|--quiet|-q|--short)\\s+)*' + REVISION +
+  '|merge-base\\s+' + REVISION + '\\s+' + REVISION + ')(?:\\s+2>\\s*/dev/null)?\\s*\\)"?$');
+
 let hit = null;
 for (const a of words.matchAll(new RegExp(ASSIGNMENT_AT + '([A-Za-z_]\\w*)=', 'g'))) {
   const at = a.index + a[0].length;
@@ -111,7 +118,7 @@ for (const a of words.matchAll(new RegExp(ASSIGNMENT_AT + '([A-Za-z_]\\w*)=', 'g
   const multiWord = /\s/.test(value.replace(/\$\{[^}]*\}|\$\([^)]*\)|`[^`]*`|\$\w+/g, ''));
   const substitution = /\$\(|`/.test(maskedViews(value).patterns);
   if (!multiWord && !substitution) continue;
-  if (ONE_WORD_DATE.test(value)) continue;
+  if (ONE_WORD_DATE.test(value) || ONE_WORD_REVISION.test(value)) continue;
   const end = at + value.length;
   if (!ONLY_ASSIGNMENTS.test(words.slice(end))) continue;
   const name = a[1];
