@@ -24,9 +24,15 @@ assignment values, `case` words and `eval` arguments remain allowed. (Amended by
 [ADR-0035](0035-the-wordsplit-guard-allows-a-stored-value-echoed-to-the-tool-output.md):
 an `echo`/`print` argument whose output reaches only the tool output is allowed.)
 
-One substitution is exempt because its source shows the word count: `$(date +FORMAT)`
-with only numeric fields and literal separators (`+%s`, `-u +%Y-%m-%dT%H:%M:%SZ`).
-A format that can print a space (`%c`, `%e`, a quoted `+%F %T`) stays denied.
+Two substitutions are exempt because their source shows the word count:
+
+- `$(date +FORMAT)` with only numeric fields and literal separators (`+%s`,
+  `-u +%Y-%m-%dT%H:%M:%SZ`). A format that can print a space (`%c`, `%e`, a quoted
+  `+%F %T`) stays denied.
+- `$(git rev-parse REV)` and `$(git merge-base A B)` with literal revisions. A range,
+  `^@`, `^!`, `--all`, a second `rev-parse` revision or a variable can print several
+  lines and stays denied. Replayed against `main` on 315 commands that store a `git`
+  output: 15 denials removed, each of a single revision, and none added.
 
 Any other substitution's output may be one word: the hook cannot know. We accept that
 extra check because stored lists are otherwise silently passed as one argument.

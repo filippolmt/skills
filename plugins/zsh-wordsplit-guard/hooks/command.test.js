@@ -113,6 +113,16 @@ for (const form of ['$(date)', '$(date +%c)', '$(date +%e)', '$(date "+%F %T")',
   denied('now=' + form + '; cmd $now');
 }
 denied('now="$(date +%s) b"; cmd $now');
+// One literal git revision is one word too; a range, `^@`, `--all` or a variable may not be.
+for (const form of ['$(git rev-parse HEAD)', '"$(git rev-parse HEAD)"', '$(git rev-parse -q --verify origin/a-b.x 2>/dev/null)',
+  '$(git rev-parse --short 15872867a^)', '$(git -C "$W" rev-parse HEAD~2)', '$(git merge-base HEAD origin/main)']) {
+  allowed('rev=' + form + '; cmd $rev');
+}
+for (const form of ['$(git rev-parse HEAD main)', '$(git rev-parse main..HEAD)', '$(git rev-parse HEAD^@)', '$(git rev-parse HEAD^!)',
+  '$(git rev-parse --all)', '$(git rev-parse $revs)', '$(git merge-base --all HEAD main)', '$(git rev-parse HEAD; echo b)',
+  '$(git log --format=%h)', '"$(git rev-parse HEAD) b"']) {
+  denied('rev=' + form + '; cmd $rev');
+}
 assert.strictEqual(run(bash('files=$(echo a); cmd $files'), { ALLOW_ZSH_NOSPLIT: '1' }), null);
 allowed("files='$(echo a)'; cmd $files");
 allowed('files=$(echo a); cat <<EOF\n$files\nEOF');
