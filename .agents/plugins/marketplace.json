@@ -653,6 +653,18 @@
       "category": "Developer Tools"
     },
     {
+      "name": "npm-trusted-publishing",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/packages/npm-trusted-publishing"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
       "name": "react-expert",
       "source": {
         "source": "local",
