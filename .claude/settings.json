@@ -1,4 +1,7 @@
 {
+  "env": {
+    "PONYTAIL_MAP_CHARS": "0"
+  },
   "hooks": {
     "PostToolUse": [
       {

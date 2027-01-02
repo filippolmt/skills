@@ -60,22 +60,22 @@ function fenced(label, body) {
 // description or null when unreadable (a folder upstream deleted is regeneration's
 // to prune). The texts travel with the finding, so a review needs no second fetch.
 async function findings(catalog, reviewed, upstream) {
-  const entries = [];
-  for (const e of catalog.filter(isExternal)) {
+  // At once: one request at a time took over a minute for the whole catalog.
+  const entries = await Promise.all(catalog.filter(isExternal).map(async (e) => {
     const base = reviewed.get(e.name);
-    if (!base || base === e.source.sha) continue;
-    const [before, after] = [await upstream(e, base), await upstream(e, e.source.sha)];
-    if (before === null || after === null || before === after) continue;
+    if (!base || base === e.source.sha) return null;
+    const [before, after] = await Promise.all([upstream(e, base), upstream(e, e.source.sha)]);
+    if (before === null || after === null || before === after) return null;
     const [was, now] = [base.slice(0, 7), e.source.sha.slice(0, 7)];
-    entries.push(`- \`${e.name}\` (\`${repoOf(e)}\`): upstream description changed between ` +
+    return `- \`${e.name}\` (\`${repoOf(e)}\`): upstream description changed between ` +
       `\`${was}\` (reviewed) and \`${now}\` (pinned)\n\n` +
       '  <details><summary>Texts</summary>\n\n' +
       fenced('Catalog', e.description) + '\n' +
       fenced(`Upstream at \`${was}\``, before) + '\n' +
       fenced(`Upstream at \`${now}\``, after) +
-      '\n  </details>\n');
-  }
-  return entries;
+      '\n  </details>\n';
+  }));
+  return entries.filter(Boolean);
 }
 
 // GitHub caps an issue body at 65536 characters, and the workflow appends a footer.

@@ -63,6 +63,12 @@ test('findings: a changed upstream description is reported; unchanged, unreviewe
   assert.match(entries[0], /  <details>[\s\S]*  <\/details>\s*$/);
 });
 
+test('findings keep catalog order whichever upstream answers first', async () => {
+  const entries = await findings([entry('a', 's2', 'A'), entry('b', 's2', 'B')], new Map([['a', 's1'], ['b', 's1']]),
+    (e, sha) => new Promise((resolve) => setTimeout(resolve, e.name === 'a' ? 20 : 0, sha)));
+  assert.deepStrictEqual(entries.map((text) => text.slice(0, 5)), ['- `a`', '- `b`']);
+});
+
 test('upstream text cannot close its fence: the fence outgrows any backtick run in it', async () => {
   const hostile = 'description: >\n  ```\n  # heading\n  ````x';
   const [found] = await findings([entry('a', 's2', 'A')], new Map([['a', 's1']]),
